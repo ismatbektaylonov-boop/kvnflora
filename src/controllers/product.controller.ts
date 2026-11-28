@@ -34,14 +34,14 @@ productController.createNewProduct = async (
 
 		const data: ProductInput = req.body
 		data.productImages = req.files?.map(ele => {
-			return ele.path.replace(/\\/g, '')
+			return ele.path.replace(/\\/g, '/')
 		})
 
 		await productService.createNewProduct(data)
 		// console.log('data', data)
 
 		res.send(
-			`<script> alert("Successfully created"): window.location.replace('admin/product/all)</script>`,
+			`<script> alert("Successfully created"); window.location.replace('admin/product/all)</script>`,
 		)
 		res.send('Done')
 	} catch (err) {
@@ -49,7 +49,7 @@ productController.createNewProduct = async (
 		const message =
 			err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG
 		res.send(
-			`<script> alert("Successfully created"): window.location.replace('admin/product/all)</script>`,
+			`<script> alert("${message}"); window.location.replace('admin/product/all)</script>`,
 		)
 	}
 }
