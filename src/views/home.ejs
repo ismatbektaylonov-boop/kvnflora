@@ -5,22 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>KVN Flora | Fresh Flowers for Every Occasion</title>
   <link rel="icon" type="image/png" href="/img/favicon.png" />
+  <link rel="stylesheet" href="/css/main.css" />
   <link rel="stylesheet" href="/css/home.css" />
 </head>
-<body class="home-page">
-  <nav class="home-nav" aria-label="Main navigation">
-    <ul>
-      <li><a href="/admin" aria-current="page">Home</a></li>
-      <% if (!member) { %>
-        <li><a href="/admin/signup">Signup</a></li>
-        <li><a href="/admin/login">Login</a></li>
-      <% } else { %>
-        <li><a href="/admin/product/all">Catalog</a></li>
-        <li><a href="/admin/user/all">Users</a></li>
-        <li><a href="/admin/logout" onclick="return confirm('Do you want to logout?')">Logout</a></li>
-      <% } %>
-    </ul>
-  </nav>
+<body class="admin-page home-page">
+  <%- include('includes/navigation', { activePage: 'home' }) %>
 
   <main class="home-hero">
     <div class="home-hero__copy">

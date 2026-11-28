@@ -1,39 +1,14 @@
 .products-container {
 	position: relative;
-	width: auto;
-	height: auto;
-	min-height: 100%;
+	flex: 1;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	background: linear-gradient(-45deg, #F8F6EF, #E9B9BC, #F8F6EF, #E9B9BC);
-}
-
-.products-container a {
-	text-decoration: none;
-	color: #123B2D;
-}
-
-.products-container .nav-item a {
-	color: #123B2D;
-}
-
-.products-container .nav-item a.disabled {
-	color: rgba(18, 59, 45, 0.5);
-}
-
-.products-container .navigation-menu {
-	position: absolute;
-	z-index: 10000;
-	top: 1%;
-	color: #123B2D;
-	font-size: 40px;
-	font-family: monospace;
 }
 
 .products-container .catalog-frame {
 	position: relative;
-	padding-bottom: 80px;
+	padding: clamp(24px, 5vh, 48px) 0 64px;
 	width: 100%;
 	height: auto;
 
@@ -44,8 +19,7 @@
 
 .products-container .catalog-frame .board {
 	position: relative;
-	margin-top: 100px;
-	width: 1320px;
+	width: min(calc(100% - 32px), 1320px);
 	height: auto;
 	display: flex;
 	flex-direction: column;
@@ -56,10 +30,13 @@
 	position: relative;
 	width: 100%;
 	height: auto;
-	margin-top: 30px;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
+}
+
+.products-container .admin-table-scroll table {
+	min-width: 640px;
 }
 
 .products-container .board .product-form-container {
@@ -78,8 +55,9 @@
 	font-family: 'Source Serif Pro';
 	font-style: normal;
 	font-weight: 400;
-	font-size: 30px;
-	line-height: 25px;
+	font-size: clamp(1.2rem, 3vw, 1.875rem);
+	line-height: 1.15;
+	text-align: center;
 	color: #123B2D;
 }
 
@@ -377,8 +355,4 @@ table th {
 .products-container .btn-primary:active {
 	background-color: #123B2D;
 	border-color: #123B2D;
-}
-
-.products-container .nav-item a:hover {
-  color: #006B2D;
 }

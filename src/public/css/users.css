@@ -1,40 +1,14 @@
 .users-container {
   position: relative;
-  width: auto;
-  height: auto;
-  min-width: 100%;
-  min-height: 100%;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: linear-gradient(-45deg, #F8F6EF, #E9B9BC, #F8F6EF, #E9B9BC);
-}
-
-.users-container a {
-  text-decoration: none;
-  color: #123B2D;
-}
-
-.users-container .nav-item a {
-  color: #123B2D;
-}
-
-.users-container .nav-item a.disabled {
-  color: rgba(18, 59, 45, 0.5);
-}
-
-.users-container .navigation-menu {
-  position: absolute;
-  z-index: 10000;
-  top: 1%;
-  color: #123B2D;
-  font-size: 40px;
-  font-family: monospace;
 }
 
 .users-container .users-frame {
   position: relative;
-  padding-bottom: 80px;
+  padding: clamp(24px, 5vh, 48px) 0 64px;
   width: 100%;
   height: auto;
 
@@ -45,40 +19,31 @@
 
 .users-container .users-frame .board {
   position: relative;
-  margin-top: 100px;
-  width: 1320px;
+  width: min(calc(100% - 32px), 1120px);
   height: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.users-container .board .products-table {
-  position: relative;
-  width: 100%;
-  height: auto;
-  margin-top: 30px;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .users-container .board .user-table {
-  position: relative;
-  width: 85%;
-  height: auto;
-  margin-top: 30px;
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
+.users-container .admin-table-scroll table {
+  min-width: 420px;
+}
+
 .users-container .header-name {
+  margin: 0 0 24px;
   font-family: "Source Serif Pro";
   font-style: normal;
   font-weight: 400;
-  font-size: 30px;
-  line-height: 25px;
+  font-size: clamp(1.2rem, 3vw, 1.875rem);
+  line-height: 1.15;
   color: #123B2D;
 }
 
@@ -104,11 +69,7 @@
 }
 
 .users-container table td,
-table th {
+.users-container table th {
   text-align: center;
   vertical-align: middle;
-}
-
-.users-container .nav-item a:hover {
-  color: #006B2D;
 }

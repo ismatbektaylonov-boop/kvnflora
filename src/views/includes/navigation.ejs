@@ -1,0 +1,13 @@
+<nav class="admin-nav" aria-label="Main navigation">
+  <ul>
+    <li><a href="/admin"<% if (activePage === 'home') { %> aria-current="page"<% } %>>Home</a></li>
+    <% if (!member) { %>
+      <li><a href="/admin/signup"<% if (activePage === 'signup') { %> aria-current="page"<% } %>>Signup</a></li>
+      <li><a href="/admin/login"<% if (activePage === 'login') { %> aria-current="page"<% } %>>Login</a></li>
+    <% } else { %>
+      <li><a href="/admin/product/all"<% if (activePage === 'products') { %> aria-current="page"<% } %>>Catalog</a></li>
+      <li><a href="/admin/user/all"<% if (activePage === 'users') { %> aria-current="page"<% } %>>Users</a></li>
+      <li><a href="/admin/logout" onclick="return confirm('Do you want to logout?')">Logout</a></li>
+    <% } %>
+  </ul>
+</nav>

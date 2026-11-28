@@ -1,7 +1,74 @@
-html,
-body {
-  padding: 0;
+.admin-page {
+  --green: #124633;
+  --ink: #13271e;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
   margin: 0;
-  height: 100%;
+  color: var(--ink);
+  background: #f3ebe4 url('/img/home-page/admin-home-back.png') center / cover no-repeat;
+  font-family: 'Helvetica Neue', Arial, sans-serif;
+}
+
+.admin-page *,
+.admin-page *::before,
+.admin-page *::after {
+  box-sizing: inherit;
+}
+
+.admin-nav {
+  position: relative;
+  z-index: 2;
+  padding: 18px 16px 0;
+}
+
+.admin-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-nav a {
+  display: block;
+  padding: 9px 17px;
+  border: 1px solid #12463336;
+  border-radius: 999px;
+  color: var(--green);
+  background-color: #fff9;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.admin-nav a:hover,
+.admin-nav a[aria-current='page'] {
+  border-color: var(--green);
+  color: #fff;
+  background-color: var(--green);
+}
+
+.admin-page a:focus-visible,
+.admin-table-scroll:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 4px;
+}
+
+.admin-panel {
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid #12463326;
+  border-radius: 16px;
+  background-color: #fffdf8;
+  box-shadow: 0 14px 36px #3e2d211a;
+}
+
+.admin-table-scroll {
   width: 100%;
+  overflow-x: auto;
 }

@@ -1,87 +1,69 @@
-<%- include('includes/header') %>
+<%- include('includes/header', { page: 'products', pageTitle: 'Catalog' }) %>
 
-	<link rel="stylesheet" type="text/css" href="/css/products.css" />
-
-	<body>
 		<div class="products-container">
-			<div class="navigation-menu">
-				<ul class="nav justify-content-center">
-					<li class="nav-item" style="cursor: pointer">
-						<a class="nav-link active" href="/admin/">Home</a>
-					</li>
-					<li class="nav-item" style="cursor: pointer">
-						<a class="nav-link" href="/admin/product/all">Catalog</a>
-					</li>
-					<li class="nav-item" style="cursor: pointer">
-						<a class="nav-link" href="/admin/user/all">Users</a>
-					</li>
-					<li class="nav-item" style="cursor: pointer" onclick="return confirm('Do you want to logout?')">
-						<a class="nav-link" href="/admin/logout">Logout</a>
-					</li>
-				</ul>
-			</div>
-
 			<div class="catalog-frame">
 				<div class="board">
-					<div class="products-table">
+					<div class="products-table admin-panel">
 						<span class="new-product-txt" style="margin-bottom: 30px">
 							FLOWER SHOP CATALOG
 						</span>
-						<table class="table table-bordered table-hover">
-							<thead class="thead-light">
-								<tr class="thead-light">
-									<th scope="col">T/r</th>
-									<th scope="col">Product Name</th>
-									<th scope="col">Product Type</th>
-									<th scope="col">Size / Vase Volume</th>
-									<th scope="col">Product Price</th>
-									<th scope="col">In Stock</th>
-									<th scope="col">Status</th>
-								</tr>
-							</thead>
-							<%
-								// Display labels for the backend collection values (values themselves are unchanged)
-								const typeLabels = { DISH: 'Bouquet', SALAD: 'Flower Box', DESSERT: 'Potted Plant', DRINK: 'Vase', OTHER: 'Other' }
-							%>
-							<!--  LOOP PRODUCTS: START  -->
-							<% products.map(function(value, key) { %>
-								<tbody style="background: white">
-									<td>
-										<%= key + 1 %>
-									</td>
-									<td>
-										<%= value.productName %>
-									</td>
-									<td>
-										<%= typeLabels[value.productCollection] || value.productCollection %>
-									</td>
-									<td>
-										<%= value.productCollection==='DRINK' ? value.productVolume : value.productSize %>
-									</td>
-									<td>
-										<%= value.productPrice %>
-									</td>
-									<td>
-										<%= value.productLeftCount %>
-									</td>
-									<td>
-										<select class="spec-select new-product-status" id="<%= value._id %>">
-											<option value="PAUSE" <%=value.productStatus==='PAUSE' ? 'selected' : ' ' %>>PAUSE</option>
-											<option value="PROCESS" <%=value.productStatus==='PROCESS' ? 'selected' : ' ' %>>PROCESS</option>
-											<option value="DELETE" <%=value.productStatus==='DELETE' ? 'selected' : ' ' %>>DELETE</option>
-										</select>
-									</td>
-								</tbody>
-								<% }) %>
-									<!--  LOOP PRODUCTS: END  -->
-						</table>
+						<div class="admin-table-scroll" tabindex="0" role="region" aria-label="Product catalog">
+							<table class="table table-bordered table-hover">
+								<thead class="thead-light">
+									<tr class="thead-light">
+										<th scope="col">T/r</th>
+										<th scope="col">Product Name</th>
+										<th scope="col">Product Type</th>
+										<th scope="col">Size / Vase Volume</th>
+										<th scope="col">Product Price</th>
+										<th scope="col">In Stock</th>
+										<th scope="col">Status</th>
+									</tr>
+								</thead>
+								<%
+									// Display labels for the backend collection values (values themselves are unchanged)
+									const typeLabels = { DISH: 'Bouquet', SALAD: 'Flower Box', DESSERT: 'Potted Plant', DRINK: 'Vase', OTHER: 'Other' }
+								%>
+								<!--  LOOP PRODUCTS: START  -->
+								<% products.map(function(value, key) { %>
+									<tbody style="background: white">
+										<td>
+											<%= key + 1 %>
+										</td>
+										<td>
+											<%= value.productName %>
+										</td>
+										<td>
+											<%= typeLabels[value.productCollection] || value.productCollection %>
+										</td>
+										<td>
+											<%= value.productCollection==='DRINK' ? value.productVolume : value.productSize %>
+										</td>
+										<td>
+											<%= value.productPrice %>
+										</td>
+										<td>
+											<%= value.productLeftCount %>
+										</td>
+										<td>
+											<select class="spec-select new-product-status" id="<%= value._id %>">
+												<option value="PAUSE" <%=value.productStatus==='PAUSE' ? 'selected' : ' ' %>>PAUSE</option>
+												<option value="PROCESS" <%=value.productStatus==='PROCESS' ? 'selected' : ' ' %>>PROCESS</option>
+												<option value="DELETE" <%=value.productStatus==='DELETE' ? 'selected' : ' ' %>>DELETE</option>
+											</select>
+										</td>
+									</tbody>
+									<% }) %>
+										<!--  LOOP PRODUCTS: END  -->
+							</table>
+						</div>
 						<div class="long-input" style="align-items: flex-end; margin-bottom: 25px">
 							<button class="btn btn-primary" id="process-btn">
 								New Product
 							</button>
 						</div>
 					</div>
-					<form onsubmit="return validateForm()" action="/admin/product/create" method="POST" class="product-form-container"
+					<form onsubmit="return validateForm()" action="/admin/product/create" method="POST" class="product-form-container admin-panel"
 						enctype="multipart/form-data">
 						<div class="long-input" style="display: flex; align-items: center">
 							<span class="new-product-txt">NEW PRODUCT DETAIL</span>
@@ -185,6 +167,5 @@
 		</div>
 
 		<script type="text/javascript" src="/js/products.js"></script>
-	</body>
 
 	<%- include('includes/footer') %>

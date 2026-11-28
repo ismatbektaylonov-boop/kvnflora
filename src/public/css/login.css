@@ -1,15 +1,12 @@
 .login-container {
   position: relative;
   width: 100%;
-  height: 100%;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(-45deg, #123B2D, #006B2D, #E9B9BC, #F8F6EF);
-  animation: gradient 15s ease infinite;
-  -webkit-animation: gradient 15s ease infinite;
-  background-size: 200% 200%;
+  padding: 28px 16px;
 }
 
 .login-container a {
@@ -19,14 +16,11 @@
 
 .login-container .login-frame {
   position: relative;
-  width: 420px;
+  width: min(100%, 420px);
   height: auto;
   display: flex;
   flex-direction: column;
-  border-radius: 10px;
-  background: #F8F6EF;
   color: #123B2D;
-  padding: 25px;
 }
 
 .login-container .login-frame .login-top {
@@ -47,14 +41,6 @@
 
 .login-container .login-top p {
   margin-top: 15px;
-  font-family: "Poppins";
-  font-style: normal;
-  font-weight: 400;
-  font-size: 15px;
-  line-height: 26px;
-}
-
-.login-container .login-top div {
   font-family: "Poppins";
   font-style: normal;
   font-weight: 400;
@@ -116,29 +102,4 @@
   line-height: 33px;
   letter-spacing: -0.02em;
   color: #ffffff;
-}
-
-/* Background animation */
-@-webkit-keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
-}
-
-@keyframes gradient {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
 }
