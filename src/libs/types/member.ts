@@ -47,9 +47,13 @@ export interface MemberUpdateInput {
 	memberPoints?: number
 }
 
+type AdminSessionMember = Pick<Member, 'memberNick' | 'memberType'> & {
+	_id: string
+}
+
 export interface AdminRequest extends Request {
-	member: Member
-	session: Session & { member: Member }
+	member: AdminSessionMember
+	session: Session & { member?: AdminSessionMember }
 	file: Express.Multer.File
 	files: Express.Multer.File[]
 }

@@ -2,10 +2,33 @@ import { NextFunction, Request, Response } from 'express'
 import { MemberType } from '../libs/enums/member.enum'
 import Errors, { HttpCode, Message } from '../libs/Errors'
 import { T } from '../libs/types/common'
-import { AdminRequest, LoginInput, MemberInput } from '../libs/types/member'
+import { AdminRequest, LoginInput, Member, MemberInput } from '../libs/types/member'
 import MemberService from '../models/Member.service'
 
 const restaurantController: T = {}
+
+function saveRestaurantSession(req: AdminRequest, member: Member): Promise<void> {
+	if (member.memberType !== MemberType.RESTAURANT) {
+		throw new Errors(HttpCode.FORBIDDEN, Message.NOT_AUTHENTICATED)
+	}
+
+	req.session.member = {
+		_id: member._id.toString(),
+		memberNick: member.memberNick,
+		memberType: member.memberType,
+	}
+
+	return new Promise((resolve, reject) => {
+		req.session.save(err => {
+			if (err) {
+				delete req.session.member
+				reject(err)
+			} else {
+				resolve()
+			}
+		})
+	})
+}
 
 restaurantController.goHome = (req: Request, res: Response) => {
 	try {
@@ -43,22 +66,19 @@ restaurantController.processLogin = async (
 ) => {
 	try {
 		console.log('process Login')
-		console.log('body:', req.body)
 		const input: LoginInput = req.body
 
 		const memberService = new MemberService()
 		const result = await memberService.processLogin(input)
 
-		req.session.member = result
-		req.session.save(function () {
-			res.redirect('/admin/product/all')
-		})
+		await saveRestaurantSession(req, result)
+		res.redirect('/admin/product/all')
 	} catch (err) {
 		console.log('Error, processLogin:', err)
 		const message =
 			err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG
 		res.send(
-			`<script> alert("${message}");window.location.replace('admin/login')</script>`,
+			`<script> alert("${message}");window.location.replace('/admin/login')</script>`,
 		)
 	}
 }
@@ -80,29 +100,28 @@ restaurantController.processSignup = async (
 		const memberService = new MemberService()
 		const result = await memberService.processSignup(newMember)
 
-		req.session.member = result
-		req.session.save(function () {
-			res.redirect('/admin/product/all')
-		})
+		await saveRestaurantSession(req, result)
+		res.redirect('/admin/product/all')
 	} catch (err) {
 		console.log('Error, processSignup:', err)
 		const message =
 			err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG
 		res.send(
-			`<script> alert("${message}");window.location.replace('admin/signup')</script>`,
+			`<script> alert("${message}");window.location.replace('/admin/signup')</script>`,
 		)
 	}
+}
 
-	restaurantController.logout = async (req: AdminRequest, res: Response) => {
-		try {
-			console.log('logout')
-			req.session.destroy(function () {
-				res.redirect('/admin')
-			})
-		} catch (err) {
-			console.log('Error,logout', err)
+
+restaurantController.logout = async (req: AdminRequest, res: Response) => {
+	try {
+		console.log('logout')
+		req.session.destroy(function () {
 			res.redirect('/admin')
-		}
+		})
+	} catch (err) {
+		console.log('Error,logout', err)
+		res.redirect('/admin')
 	}
 }
 

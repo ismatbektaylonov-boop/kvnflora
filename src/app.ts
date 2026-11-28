@@ -9,9 +9,14 @@ import ConnectMongoDB from 'connect-mongodb-session'
 import session from 'express-session'
 import { T } from './libs/types/common'
 
+const { MONGO_URL, SESSION_SECRET } = process.env
+if (!MONGO_URL || !SESSION_SECRET) {
+	throw new Error('Set MONGO_URL and SESSION_SECRET before starting the server')
+}
+
 const MongoDBStore = ConnectMongoDB(session)
 const store = new MongoDBStore({
-	uri: String(process.env.MONGO_URL),
+	uri: MONGO_URL,
 	collection: 'sessions',
 })
 
@@ -25,7 +30,7 @@ app.use(morgan(MORGAN_FORMAT))
 /** 2–SESSIONS **/
 app.use(
 	session({
-		secret: String(process.env.SESSION_SECRET),
+		secret: SESSION_SECRET,
 		cookie: {
 			maxAge: 1000 * 3600 * 6, //6hr
 		},
