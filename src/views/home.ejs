@@ -1,62 +1,40 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KVN Flora | Fresh Flowers for Every Occasion</title>
-  <link rel="icon" type="image/png" href="/img/favicon.png" />
-  <link rel="stylesheet" href="/css/main.css" />
-  <link rel="stylesheet" href="/css/home.css" />
-</head>
-<body class="admin-page home-page">
-  <%- include('includes/navigation', { activePage: 'home' }) %>
+<%- include('includes/header', { page: 'home', pageTitle: 'Flower Shop Admin', stylesheet: 'home' }) %>
 
-  <main class="home-hero">
+<main id="main-content">
+  <section class="admin-shell home-hero" aria-labelledby="home-title">
     <div class="home-hero__copy">
-      <div class="home-brand">
-        <img src="/img/home-page/kvnflora-logo.png" alt="" width="1254" height="1254" />
-        <span>KVN FLORA</span>
+      <h1 id="home-title">Your flower shop<br /><em>in bloom.</em></h1>
+      <p><%= member ? 'Manage your catalog, keep up with orders, and look after your customers.' : 'Sign in to manage your flower shop’s catalog, orders, and customers.' %></p>
+      <div class="home-hero__actions">
+        <a class="flora-button flora-button--accent" href="<%= member ? '/admin/product/all' : '/admin/login' %>">
+          <%= member ? 'Open catalog' : 'Sign in' %> <span aria-hidden="true">→</span>
+        </a>
+        <% if (member) { %><a class="flora-text-link" href="/admin/order/all">View orders</a><% } %>
       </div>
-      <h1>Fresh Flowers <span>for Every Occasion</span></h1>
-      <p class="home-hero__description">Beautiful bouquets, custom arrangements, and thoughtful gifts for your special moments.</p>
-      <a class="home-hero__cta" href="<%= member ? '/admin/product/all' : '/admin/login' %>">
-        Shop Now
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-          <path d="M2 12h19m-7-7 7 7-7 7" />
-        </svg>
-      </a>
-
-      <ul class="home-benefits" aria-label="Shop benefits">
-        <li>
-          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 28h2m8 0h12V11H6L3 25m22-11h6l6 8v6h-4m-8 0h1m1-9h6m-31 2h3" />
-            <circle cx="9" cy="28" r="4" />
-            <circle cx="29" cy="28" r="4" />
-          </svg>
-          <span>Fast Delivery</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M20 5c2.3 0 3.9 2.3 6 3.1 2.1.9 4.8.5 6.3 2.1s1.2 4.2 2.1 6.3c.8 2.1 2.6 3.4 2.6 5.5s-2.1 3.4-3 5.3c-.9 2-.8 4.5-2.4 5.9-1.6 1.4-4 .9-6 1.6s-3.4 2.2-5.6 2.2-3.6-1.5-5.6-2.2-4.4-.2-6-1.6C6.8 31.8 6.9 29.3 6 27.3 5.1 25.4 3 24.1 3 22s1.8-3.4 2.6-5.5c.9-2.1.6-4.7 2.1-6.3s4.2-1.2 6.3-2.1C16.1 7.3 17.7 5 20 5Z" />
-            <path d="m14 21 4 4 8-8" />
-          </svg>
-          <span>Fresh &amp; Premium</span>
-        </li>
-        <li>
-          <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 30C3 21 9 10 20 9c5-.5 10 0 15-4 0 11-2 19-7 24-5 5-13 6-19 1Zm-5 6 20-20m-11 11v-8" />
-          </svg>
-          <span>Custom Bouquets</span>
-        </li>
-      </ul>
     </div>
 
-    <figure class="home-hero__visual">
-      <span class="home-hero__stand" aria-hidden="true"></span>
-      <img class="home-hero__bouquet" src="/img/home-page/admin-home.png"
-        alt="Pink peonies, roses, and a white lily wrapped in ivory paper with a green ribbon"
-        width="1122" height="1402" fetchpriority="high" />
-    </figure>
-  </main>
-</body>
-</html>
+    <div class="home-hero__art">
+      <figure class="home-hero__photo home-hero__photo--tulips">
+        <img src="/img/storefront/hero-colorful-tulips.webp" width="938" height="1677" alt="Pink, red, and yellow tulips in a glass vase" fetchpriority="high" />
+      </figure>
+      <figure class="home-hero__photo home-hero__photo--roses">
+        <img src="/img/storefront/hero-pink-rose-bouquet.webp" width="897" height="1753" alt="A hand-tied bouquet of pink roses and eucalyptus" />
+      </figure>
+    </div>
+  </section>
+
+  <% if (member) { %>
+    <section class="home-workspace" aria-labelledby="workspace-title">
+      <div class="admin-shell">
+        <h2 id="workspace-title">Manage your shop</h2>
+        <div class="home-workspace__links">
+          <a href="/admin/product/all"><strong>Catalog</strong><span>Add arrangements and manage availability.</span><span class="home-workspace__arrow" aria-hidden="true">↗</span></a>
+          <a href="/admin/order/all"><strong>Orders</strong><span>Track and update customer orders.</span><span class="home-workspace__arrow" aria-hidden="true">↗</span></a>
+          <a href="/admin/user/all"><strong>Users</strong><span>View customers and manage account status.</span><span class="home-workspace__arrow" aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  <% } %>
+</main>
+
+<%- include('includes/footer') %>

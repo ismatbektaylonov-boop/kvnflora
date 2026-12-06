@@ -87,11 +87,10 @@ restaurantController.processLogin = async (
 		res.redirect('/admin/product/all')
 	} catch (err) {
 		console.log('Error, processLogin:', err)
-		const message =
+		const errorMessage =
 			err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG
-		res.send(
-			`<script> alert("${message}");window.location.replace('/admin/login')</script>`,
-		)
+		res.status(err instanceof Errors ? err.code : HttpCode.INTERNAL_SERVER_ERROR)
+			.render('login', { errorMessage })
 	}
 }
 
@@ -116,11 +115,10 @@ restaurantController.processSignup = async (
 		res.redirect('/admin/product/all')
 	} catch (err) {
 		console.log('Error, processSignup:', err)
-		const message =
+		const errorMessage =
 			err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG
-		res.send(
-			`<script> alert("${message}");window.location.replace('/admin/signup')</script>`,
-		)
+		res.status(err instanceof Errors ? err.code : HttpCode.INTERNAL_SERVER_ERROR)
+			.render('signup', { errorMessage })
 	}
 }
 

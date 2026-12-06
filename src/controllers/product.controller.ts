@@ -49,11 +49,11 @@ productController.createNewProduct = async (
 		res.redirect(303, '/admin/product/all')
 	} catch (err) {
 		console.log('ERROR, createNewProduct:', err)
-		const message =
+		const errorMessage =
 			err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG
-		res.status(err instanceof Errors ? err.code : HttpCode.INTERNAL_SERVER_ERROR).send(
-			`<script>alert(${JSON.stringify(message)}); window.location.replace('/admin/product/all')</script>`,
-		)
+		const products = await productService.getAllProducts()
+		res.status(err instanceof Errors ? err.code : HttpCode.INTERNAL_SERVER_ERROR)
+			.render('products', { products, errorMessage })
 	}
 }
 

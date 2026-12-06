@@ -1,18 +1,27 @@
-<nav class="admin-nav" aria-label="Main navigation">
-  <ul>
-    <li><a href="/admin"<% if (activePage === 'home') { %> aria-current="page"<% } %>>Home</a></li>
-    <% if (!member) { %>
-      <li><a href="/admin/signup"<% if (activePage === 'signup') { %> aria-current="page"<% } %>>Signup</a></li>
-      <li><a href="/admin/login"<% if (activePage === 'login') { %> aria-current="page"<% } %>>Login</a></li>
-    <% } else { %>
-      <li><a href="/admin/product/all"<% if (activePage === 'products') { %> aria-current="page"<% } %>>Catalog</a></li>
-      <li><a href="/admin/order/all"<% if (activePage === 'orders') { %> aria-current="page"<% } %>>Orders</a></li>
-      <li><a href="/admin/user/all"<% if (activePage === 'users') { %> aria-current="page"<% } %>>Users</a></li>
-      <li>
-        <form action="/admin/logout" method="post" onsubmit="return confirm('Do you want to logout?')">
-          <button type="submit">Logout</button>
-        </form>
-      </li>
+<header class="admin-header">
+  <div class="admin-shell admin-header__inner">
+    <a class="flora-brand" href="/admin" aria-label="KVN Flora admin home">
+      <img src="/img/storefront/kvnflora-mark.png" width="34" height="34" alt="" />
+      <span>KVN Flora</span>
+      <span class="flora-brand__area">Admin</span>
+    </a>
+    <nav class="admin-nav" aria-label="Main navigation">
+      <ul>
+        <li><a href="/admin"<% if (activePage === 'home') { %> aria-current="page"<% } %>>Home</a></li>
+        <% if (member) { %>
+          <li><a href="/admin/product/all"<% if (activePage === 'products') { %> aria-current="page"<% } %>>Catalog</a></li>
+          <li><a href="/admin/order/all"<% if (activePage === 'orders') { %> aria-current="page"<% } %>>Orders</a></li>
+          <li><a href="/admin/user/all"<% if (activePage === 'users') { %> aria-current="page"<% } %>>Users</a></li>
+        <% } else { %>
+          <li><a href="/admin/signup"<% if (activePage === 'signup') { %> aria-current="page"<% } %>>Signup</a></li>
+          <li><a href="/admin/login"<% if (activePage === 'login') { %> aria-current="page"<% } %>>Login</a></li>
+        <% } %>
+      </ul>
+    </nav>
+    <% if (member) { %>
+      <form class="admin-header__account" action="/admin/logout" method="post" data-confirm="Do you want to log out?">
+        <button class="flora-button flora-button--outline" type="submit">Logout</button>
+      </form>
     <% } %>
-  </ul>
-</nav>
+  </div>
+</header>

@@ -1,47 +1,52 @@
-<%- include('includes/header', { page: 'users', pageTitle: 'Users' }) %>
+<%- include('includes/header', { page: 'users', pageTitle: 'Users', stylesheet: 'workspace' }) %>
+<% const statusLabels = { ACTIVE: 'Active', BLOCK: 'Blocked', DELETE: 'Deleted' }; %>
 
-  <main class="users-container">
-    <div class="users-frame">
-      <div class="board">
-        <% if (!member) { %>
-          <p>Please login first!</p>
-        <% } else { %>
-          <div class="user-table admin-panel">
-            <h1 class="header-name">All Users List</h1>
-            <div class="admin-table-scroll" tabindex="0" role="region" aria-label="User list">
-              <table class="table table-hover table-sm">
-                <thead class="thead-light">
-                  <tr>
-                    <th scope="col">No</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Phone</th>
-                    <th scope="col">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% users.forEach((value, index) => { %>
-                    <tr>
-                      <td><%= index + 1 %></td>
-                      <td><%= value.memberNick %></td>
-                      <td><%= value.memberPhone %></td>
-                      <td style="width: 13%">
-                        <select class="spec-select member-status" id="<%= value._id %>">
-                          <option value="ACTIVE" <%= value.memberStatus === 'ACTIVE' ? 'selected' : '' %>>ACTIVE</option>
-                          <option value="BLOCK" <%= value.memberStatus === 'BLOCK' ? 'selected' : '' %>>BLOCK</option>
-                          <option value="DELETE" <%= value.memberStatus === 'DELETE' ? 'selected' : '' %>>DELETE</option>
-                        </select>
-                      </td>
-                    </tr>
-                  <% }) %>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        <% } %>
+<main id="main-content" class="admin-shell workspace">
+  <header class="page-heading">
+    <div>
+      <h1>Users</h1>
+      <p>View customers and manage account access.</p>
+    </div>
+  </header>
+  <p class="flora-feedback" role="status" data-feedback></p>
+
+  <% if (users.length === 0) { %>
+    <div class="flora-panel"><p class="flora-empty">No customers yet.</p></div>
+  <% } else { %>
+    <div class="flora-panel users-panel">
+      <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Users list">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th scope="col">Customer</th>
+              <th scope="col">Phone</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(user => { %>
+              <tr>
+                <td>
+                  <div class="user-identity">
+                    <span class="user-identity__initial" aria-hidden="true"><%= user.memberNick?.charAt(0).toUpperCase() || '?' %></span>
+                    <strong><%= user.memberNick %></strong>
+                  </div>
+                </td>
+                <td class="user-phone"><%= user.memberPhone %></td>
+                <td>
+                  <select class="flora-select" name="memberStatus" aria-label="Status for <%= user.memberNick %>" data-status-endpoint="/admin/user/edit" data-member-id="<%= user._id %>">
+                    <% Object.entries(statusLabels).forEach(([value, label]) => { %>
+                      <option value="<%= value %>" <%= user.memberStatus === value ? 'selected' : '' %>><%= label %></option>
+                    <% }) %>
+                  </select>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
       </div>
     </div>
-  </main>
-
-  <script type="text/javascript" src="/js/users.js"></script>
+  <% } %>
+</main>
 
 <%- include('includes/footer') %>

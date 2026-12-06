@@ -1,171 +1,104 @@
-<%- include('includes/header', { page: 'products', pageTitle: 'Catalog' }) %>
+<%- include('includes/header', { page: 'products', pageTitle: 'Catalog', stylesheet: 'workspace' }) %>
+<%
+  const typeLabels = { DISH: 'Bouquet', SALAD: 'Flower box', DESERT: 'Potted plant', DRINK: 'Vase', OTHER: 'Other' };
+  const statusLabels = { PAUSE: 'Paused', PROCESS: 'Available', DELETE: 'Archived' };
+  const prices = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const showForm = typeof errorMessage !== 'undefined' && Boolean(errorMessage);
+%>
 
-		<div class="products-container">
-			<div class="catalog-frame">
-				<div class="board">
-					<div class="products-table admin-panel">
-						<span class="new-product-txt" style="margin-bottom: 30px">
-							FLOWER SHOP CATALOG
-						</span>
-						<div class="admin-table-scroll" tabindex="0" role="region" aria-label="Product catalog">
-							<table class="table table-bordered table-hover">
-								<thead class="thead-light">
-									<tr class="thead-light">
-										<th scope="col">T/r</th>
-										<th scope="col">Product Name</th>
-										<th scope="col">Product Type</th>
-										<th scope="col">Size / Vase Volume</th>
-										<th scope="col">Product Price</th>
-										<th scope="col">In Stock</th>
-										<th scope="col">Status</th>
-									</tr>
-								</thead>
-								<%
-									// Display labels for the backend collection values (values themselves are unchanged)
-									const typeLabels = { DISH: 'Bouquet', SALAD: 'Flower Box', DESERT: 'Potted Plant', DRINK: 'Vase', OTHER: 'Other' }
-								%>
-								<!--  LOOP PRODUCTS: START  -->
-								<% products.map(function(value, key) { %>
-									<tbody style="background: white">
-										<td>
-											<%= key + 1 %>
-										</td>
-										<td>
-											<%= value.productName %>
-										</td>
-										<td>
-											<%= typeLabels[value.productCollection] || value.productCollection %>
-										</td>
-										<td>
-											<%= value.productCollection==='DRINK' ? value.productVolume : value.productSize %>
-										</td>
-										<td>
-											<%= value.productPrice %>
-										</td>
-										<td>
-											<%= value.productLeftCount %>
-										</td>
-										<td>
-											<select class="spec-select new-product-status" id="<%= value._id %>">
-												<option value="PAUSE" <%=value.productStatus==='PAUSE' ? 'selected' : ' ' %>>PAUSE</option>
-												<option value="PROCESS" <%=value.productStatus==='PROCESS' ? 'selected' : ' ' %>>PROCESS</option>
-												<option value="DELETE" <%=value.productStatus==='DELETE' ? 'selected' : ' ' %>>DELETE</option>
-											</select>
-										</td>
-									</tbody>
-									<% }) %>
-										<!--  LOOP PRODUCTS: END  -->
-							</table>
-						</div>
-						<div class="long-input" style="align-items: flex-end; margin-bottom: 25px">
-							<button class="btn btn-primary" id="process-btn">
-								New Product
-							</button>
-						</div>
-					</div>
-					<form onsubmit="return validateForm()" action="/admin/product/create" method="POST" class="product-form-container admin-panel"
-						enctype="multipart/form-data">
-						<div class="long-input" style="display: flex; align-items: center">
-							<span class="new-product-txt">NEW PRODUCT DETAIL</span>
-						</div>
-						<div class="login-input-frame">
-							<div class="long-input">
-								<label>Product Name</label>
-								<input type="text" placeholder="e.g. Red Rose Bouquet" name="productName" class="product-name" />
-							</div>
-							<input name="productStatus" value="PAUSE" class="product-status" hidden />
-						</div>
-						<div class="half-input-frame">
-							<div class="half-input">
-								<label>Product Price</label>
-								<input type="number" placeholder="Price" name="productPrice" class="product-price" />
-							</div>
-							<div class="half-input">
-								<label>Product Left Counts</label>
-								<input type="number" placeholder="Counts" name="productLeftCount" class="product-left-count" />
-							</div>
-						</div>
-						<div class="half-input-frame">
-							<div class="half-input">
-								<label>Product Type</label>
-								<select class="product-collection" name="productCollection">
-									<option value="DISH" selected>Bouquet</option>
-									<option value="SALAD">Flower Box</option>
-								<option value="DESERT">Potted Plant</option>
-									<option value="DRINK">Vase</option>
-									<option value="OTHER">Other</option>
-								</select>
-							</div>
+<main id="main-content" class="admin-shell workspace">
+  <header class="page-heading">
+    <div>
+      <h1>Catalog</h1>
+      <p>Manage the arrangements and plants in your shop.</p>
+    </div>
+    <button class="flora-button" type="button" data-toggle-section="product-form" aria-controls="product-form" aria-expanded="<%= Boolean(showForm) %>">
+      New product <span aria-hidden="true">+</span>
+    </button>
+  </header>
 
-							<div class="half-input" id="product-collection">
-								<label>Bouquet Size</label>
-								<select class="product-size" name="productSize">
-									<option value="SMALL">Small</option>
-									<option value="NORMAL" selected>Standard</option>
-									<option value="LARGE">Large</option>
-									<option value="SET">Set</option>
-								</select>
-							</div>
+  <section class="flora-panel product-editor" id="product-form" aria-labelledby="product-form-title" <%= showForm ? '' : 'hidden' %>>
+    <h2 id="product-form-title" tabindex="-1">New product</h2>
+    <% if (showForm) { %><p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p><% } %>
+    <form action="/admin/product/create" method="post" enctype="multipart/form-data" class="field-grid" data-product-form>
+      <input name="productStatus" type="hidden" value="PAUSE" />
+      <div class="field field--wide">
+        <label for="product-name">Product name</label>
+        <input id="product-name" name="productName" type="text" required />
+      </div>
+      <div class="field">
+        <label for="product-price">Price (USD)</label>
+        <input id="product-price" name="productPrice" type="number" min="0" step="0.01" required />
+      </div>
+      <div class="field">
+        <label for="product-stock">In stock</label>
+        <input id="product-stock" name="productLeftCount" type="number" min="0" step="1" required />
+      </div>
+      <div class="field">
+        <label for="product-type">Category</label>
+        <select id="product-type" name="productCollection">
+          <% Object.entries(typeLabels).forEach(([value, label]) => { %><option value="<%= value %>"><%= label %></option><% }) %>
+        </select>
+      </div>
+      <div class="field" data-product-size>
+        <label for="product-size">Size</label>
+        <select id="product-size" name="productSize">
+          <option value="SMALL">Small</option>
+          <option value="NORMAL" selected>Standard</option>
+          <option value="LARGE">Large</option>
+          <option value="SET">Set</option>
+        </select>
+      </div>
+      <div class="field" data-product-volume hidden>
+        <label for="product-volume">Vase volume</label>
+        <select id="product-volume" name="productVolume" disabled>
+          <% [0.5, 1, 1.2, 1.5, 2].forEach(volume => { %><option value="<%= volume %>" <%= volume === 1 ? 'selected' : '' %>><%= volume %> L</option><% }) %>
+        </select>
+      </div>
+      <div class="field field--wide">
+        <label for="product-description">Description</label>
+        <textarea id="product-description" name="productDesc"></textarea>
+      </div>
+      <div class="field field--wide">
+        <label for="product-images">Product images</label>
+        <input id="product-images" name="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-describedby="product-images-help" data-image-preview="product-image-preview" data-max-files="5" />
+        <small id="product-images-help">Choose up to five JPG, PNG, or WebP images. Each can be up to 5 MB.</small>
+        <div class="image-preview" id="product-image-preview"></div>
+      </div>
+      <div class="flora-actions field--wide">
+        <button class="flora-button" type="submit">Create product</button>
+        <button class="flora-button flora-button--outline" type="button" data-close-section="product-form">Cancel</button>
+      </div>
+    </form>
+  </section>
 
-							<div class="half-input" id="product-volume" style="display: none">
-								<label>Vase Volume</label>
-								<select class="product-volume" name="productVolume">
-									<option value="0.5">0,5 liters</option>
-									<option value="1" selected>1 liters</option>
-									<option value="1.2">1,2 liters</option>
-									<option value="1.5">1,5 liters</option>
-									<option value="2">2 liters</option>
-								</select>
-							</div>
-						</div>
-						<div class="long-input">
-							<label>Product Description</label>
-							<textarea name="productDesc" class="product-desc"></textarea>
-						</div>
+  <p class="flora-feedback" role="status" data-feedback></p>
+  <% if (products.length === 0) { %>
+    <div class="flora-panel"><p class="flora-empty">No products yet. Add your first arrangement to get started.</p></div>
+  <% } else { %>
+    <div class="catalog-grid" aria-label="Products">
+      <% products.forEach(product => { %>
+        <% const photo = product.productImages?.[0]?.replaceAll('\\', '/').replace(/^\/+/, ''); %>
+        <% const hasPhoto = photo && /^uploads\/products\/[\w-]+\.(jpe?g|png|webp)$/i.test(photo); %>
+        <article class="catalog-card">
+          <div class="catalog-card__image<%= hasPhoto ? '' : ' catalog-card__image--empty' %>">
+            <img src="<%= hasPhoto ? '/' + photo : '/img/storefront/kvnflora-mark.png' %>" alt="" loading="lazy" />
+          </div>
+          <div class="catalog-card__body">
+            <p class="catalog-card__category"><%= typeLabels[product.productCollection] || product.productCollection %></p>
+            <h2><%= product.productName %></h2>
+            <p class="catalog-card__price"><%= prices.format(product.productPrice) %></p>
+            <p class="catalog-card__stock"><%= product.productLeftCount %> in stock<% if (product.productCollection === 'DRINK') { %> · <%= product.productVolume %> L<% } else if (product.productSize) { %> · <%= product.productSize === 'NORMAL' ? 'Standard' : product.productSize.toLowerCase() %><% } %></p>
+            <select name="productStatus" class="flora-select" aria-label="Status for <%= product.productName %>" data-status-endpoint="/admin/product/<%= product._id %>">
+              <% Object.entries(statusLabels).forEach(([value, label]) => { %>
+                <option value="<%= value %>" <%= product.productStatus === value ? 'selected' : '' %>><%= label %></option>
+              <% }) %>
+            </select>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  <% } %>
+</main>
 
-						<div class="img-frame">
-							<label>Product Images</label>
-							<div class="media-frame">
-								<div class="upload-img-box">
-									<img src="/img/upload.svg" class="1" id="image-section-1" />
-									<input type="file" id="file" name="productImages" class="image-one" required
-										onchange="previewFileHandler(this, 1)" />
-								</div>
-								<div class="upload-img-box">
-									<img src="/img/upload.svg" class="2" id="image-section-2" />
-									<input type="file" id="file" name="productImages" class="image-two"
-										onchange="previewFileHandler(this, 2)" />
-								</div>
-								<div class="upload-img-box">
-									<img src="/img/upload.svg" class="3" id="image-section-3" />
-									<input type="file" id="file" name="productImages" class="image-three"
-										onchange="previewFileHandler(this, 3)" />
-								</div>
-								<div class="upload-img-box">
-									<img src="/img/upload.svg" class="4" id="image-section-4" />
-									<input type="file" id="file" name="productImages" class="image-four"
-										onchange="previewFileHandler(this, 4)" />
-								</div>
-								<div class="upload-img-box">
-									<img src="/img/upload.svg" class="5" id="image-section-5" />
-									<input type="file" id="file" name="productImages" class="image-five"
-										onchange="previewFileHandler(this, 5)" />
-								</div>
-								<input name="restaurantIid" class="shop-id" hidden />
-							</div>
-						</div>
-
-						<div class="operation-buttons">
-							<button type="button" class="btn btn-danger" id="cancel-btn">Cancel</button>
-							<button type="submit" class="btn btn-primary" id="create-btn">
-								Create
-							</button>
-						</div>
-					</form>
-				</div>
-			</div>
-		</div>
-
-		<script type="text/javascript" src="/js/products.js"></script>
-
-	<%- include('includes/footer') %>
+<%- include('includes/footer') %>

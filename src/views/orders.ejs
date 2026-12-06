@@ -1,96 +1,79 @@
-<%- include('includes/header', { page: 'orders', pageTitle: 'Orders' }) %>
+<%- include('includes/header', { page: 'orders', pageTitle: 'Orders', stylesheet: 'workspace' }) %>
+<%
+  const price = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+  const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
+  const query = pageUrl(inquiry.page).split('?')[1];
+  const filters = [['', 'All orders'], ...Object.entries(statusLabels)];
+%>
 
-<main class="orders-container">
-  <section class="admin-panel orders-panel" aria-labelledby="orders-title">
-    <div class="orders-toolbar">
-      <h1 id="orders-title">Orders</h1>
-      <form method="get" action="/admin/order/all" class="orders-controls">
-        <label for="order-status">Status</label>
-        <select id="order-status" name="orderStatus">
-          <option value="">All orders</option>
-          <% Object.entries(statusLabels).forEach(([value, label]) => { %>
-            <option value="<%= value %>" <%= inquiry.orderStatus === value ? 'selected' : '' %>><%= label %></option>
-          <% }) %>
-        </select>
-        <input type="hidden" name="limit" value="<%= inquiry.limit %>" />
-        <button type="submit">Filter</button>
-      </form>
+<main id="main-content" class="admin-shell workspace orders-workspace">
+  <header class="page-heading">
+    <div>
+      <h1>Orders</h1>
+      <p>Review customer orders and update their status.</p>
     </div>
+  </header>
 
-    <% if (errorMessage) { %>
-      <p class="alert alert-danger" role="alert"><%= errorMessage %></p>
-    <% } %>
+  <nav class="order-filters" aria-label="Filter orders by status">
+    <% filters.forEach(([value, label]) => { %>
+      <% const filterQuery = new URLSearchParams({ limit: String(inquiry.limit), ...(value ? { orderStatus: value } : {}) }); %>
+      <a class="flora-button flora-button--outline" href="/admin/order/all?<%= filterQuery %>"<% if ((inquiry.orderStatus || '') === value) { %> aria-current="page"<% } %>><%= label %></a>
+    <% }) %>
+  </nav>
 
-    <% if (orders.length === 0) { %>
-      <p class="orders-empty"><%= inquiry.orderStatus ? 'No orders match this status.' : 'No orders to display.' %></p>
-    <% } else { %>
-      <% const amount = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
-      <% const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium' }); %>
-      <% const query = pageUrl(inquiry.page).split('?')[1]; %>
-      <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Orders list">
-        <table class="table table-hover orders-table">
-          <thead class="thead-light">
-            <tr>
-              <th scope="col">Order</th>
-              <th scope="col">Customer</th>
-              <th scope="col">Items</th>
-              <th scope="col">Delivery</th>
-              <th scope="col">Total</th>
-              <th scope="col">Status</th>
-              <th scope="col">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            <% orders.forEach(order => { %>
-              <tr>
-                <td>
-                  <span class="orders-number" title="<%= order._id %>">#<%= order._id.toString().slice(-8) %></span>
-                  <% if (order.createdAt) { %>
-                    <time datetime="<%= order.createdAt.toISOString() %>"><%= date.format(order.createdAt) %></time>
-                  <% } %>
-                </td>
-                <td><%= order.customer?.memberNick || 'Unavailable' %></td>
-                <td>
-                  <ul class="orders-items">
-                    <% (order.orderItems || []).forEach(item => { %>
-                      <% const product = (order.productData || []).find(entry => entry._id.toString() === item.productId.toString()); %>
-                      <li><%= item.itemQuantity %> × <%= product?.productName || 'Unavailable product' %></li>
-                    <% }) %>
-                  </ul>
-                </td>
-                <td><%= amount.format(order.orderDelivery) %></td>
-                <td class="orders-total"><%= amount.format(order.orderTotal) %></td>
-                <td><span class="orders-status"><%= statusLabels[order.orderStatus] || order.orderStatus %></span></td>
-                <td>
-                  <% if (order.availableStatuses.length) { %>
-                    <form method="post" action="/admin/order/<%= order._id %>/status?<%= query %>" class="orders-controls">
-                      <select name="orderStatus" aria-label="New status for order <%= order._id.toString().slice(-8) %>" required>
-                        <option value="">Change status</option>
-                        <% order.availableStatuses.forEach(value => { %>
-                          <option value="<%= value %>"><%= statusLabels[value] %></option>
-                        <% }) %>
-                      </select>
-                      <button type="submit">Update</button>
-                    </form>
-                  <% } else { %>
-                    <span class="orders-no-action">—</span>
-                  <% } %>
-                </td>
-              </tr>
-            <% }) %>
-          </tbody>
-        </table>
-      </div>
-    <% } %>
+  <% if (errorMessage) { %><p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p><% } %>
 
-    <% if (inquiry.page > 1 || hasNext) { %>
-      <nav class="orders-pagination" aria-label="Order pages">
-        <% if (inquiry.page > 1) { %><a href="<%= pageUrl(inquiry.page - 1) %>">Previous</a><% } %>
-        <span>Page <%= inquiry.page %></span>
-        <% if (hasNext) { %><a href="<%= pageUrl(inquiry.page + 1) %>">Next</a><% } %>
-      </nav>
-    <% } %>
-  </section>
+  <% if (orders.length === 0) { %>
+    <div class="flora-panel"><p class="flora-empty"><%= inquiry.orderStatus ? 'No orders match this status.' : 'No orders to display.' %></p></div>
+  <% } else { %>
+    <ol class="order-list" aria-label="Orders">
+      <% orders.forEach(order => { %>
+        <% const number = order._id.toString().slice(-8); %>
+        <li class="flora-panel order-card">
+          <header class="order-card__header">
+            <div>
+              <h2 title="<%= order._id %>">Order #<%= number %></h2>
+              <p><%= order.customer?.memberNick || 'Unavailable customer' %><% if (order.createdAt) { %> · <time datetime="<%= order.createdAt.toISOString() %>"><%= date.format(order.createdAt) %></time><% } %></p>
+            </div>
+            <span class="flora-tag" data-status="<%= order.orderStatus %>"><%= statusLabels[order.orderStatus] || order.orderStatus %></span>
+          </header>
+          <div class="order-card__body">
+            <% if (order.orderItems?.length) { %>
+              <ul class="order-card__items" aria-label="Order items">
+                <% order.orderItems.forEach(item => { %>
+                  <% const product = (order.productData || []).find(entry => entry._id.toString() === item.productId?.toString()); %>
+                  <li><span><%= item.itemQuantity %> × <%= product?.productName || 'Unavailable product' %></span></li>
+                <% }) %>
+              </ul>
+            <% } else { %>
+              <p class="flora-empty">No items available.</p>
+            <% } %>
+            <dl class="order-card__totals">
+              <div><dt>Delivery</dt><dd><%= price.format(order.orderDelivery) %></dd></div>
+              <div><dt>Total</dt><dd><%= price.format(order.orderTotal) %></dd></div>
+            </dl>
+          </div>
+          <% if (order.availableStatuses.length) { %>
+            <form method="post" action="/admin/order/<%= order._id %>/status?<%= query %>" class="flora-actions order-card__action">
+              <select class="flora-select" name="orderStatus" aria-label="New status for order <%= number %>" required>
+                <option value="">Change status</option>
+                <% order.availableStatuses.forEach(value => { %><option value="<%= value %>"><%= statusLabels[value] %></option><% }) %>
+              </select>
+              <button type="submit" class="flora-button">Update</button>
+            </form>
+          <% } %>
+        </li>
+      <% }) %>
+    </ol>
+  <% } %>
+
+  <% if (inquiry.page > 1 || hasNext) { %>
+    <nav class="flora-actions order-pagination" aria-label="Order pages">
+      <% if (inquiry.page > 1) { %><a class="flora-button flora-button--outline" href="<%= pageUrl(inquiry.page - 1) %>">Previous</a><% } %>
+      <span>Page <%= inquiry.page %></span>
+      <% if (hasNext) { %><a class="flora-button flora-button--outline" href="<%= pageUrl(inquiry.page + 1) %>">Next</a><% } %>
+    </nav>
+  <% } %>
 </main>
 
 <%- include('includes/footer') %>

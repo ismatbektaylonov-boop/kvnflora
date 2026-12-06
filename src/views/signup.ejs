@@ -1,68 +1,42 @@
-<%- include('includes/header', { page: 'signup', pageTitle: 'Signup' }) %>
+<%- include('includes/header', { page: 'signup', pageTitle: 'Signup', stylesheet: 'auth' }) %>
 
-    <div class="signup-container">
-      <form onsubmit="return validateSignupForm()" action="/admin/signup" method="POST" enctype="multipart/form-data">
-        <div class="signup-frame admin-panel">
-          <div class="signup-top">
-            <span>Signup</span>
-            <p>
-              Already signed up?
-              <a href="/admin/login" style="color: #006B2D">Login</a>
-            </p>
-          </div>
+<main id="main-content" class="admin-shell auth-layout auth-layout--setup">
+  <figure class="auth-art auth-art--plant">
+    <img src="/img/storefront/hero-peace-lily.webp" width="1122" height="1402" alt="A white peace lily in a ceramic pot" />
+  </figure>
+  <section class="flora-panel auth-panel" aria-labelledby="signup-title">
+    <h1 id="signup-title">Set up your shop</h1>
+    <p class="auth-panel__description">Create the account you’ll use to manage the store.</p>
+    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+      <p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p>
+    <% } %>
+    <form action="/admin/signup" method="post" enctype="multipart/form-data" class="auth-form field-grid" data-match-passwords>
+      <div class="field">
+        <label for="shop-name">Shop username</label>
+        <input id="shop-name" name="memberNick" type="text" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label for="shop-phone">Phone</label>
+        <input id="shop-phone" name="memberPhone" type="tel" autocomplete="tel" required />
+      </div>
+      <div class="field">
+        <label for="shop-password">Password</label>
+        <input id="shop-password" name="memberPassword" type="password" autocomplete="new-password" required />
+      </div>
+      <div class="field">
+        <label for="shop-password-confirm">Confirm password</label>
+        <input id="shop-password-confirm" name="confirmPassword" type="password" autocomplete="new-password" required />
+      </div>
+      <div class="field field--wide">
+        <label for="shop-image">Shop image</label>
+        <input id="shop-image" name="memberImage" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="shop-image-help" data-image-preview="shop-image-preview" required />
+        <small id="shop-image-help">JPG, PNG, or WebP, up to 5 MB.</small>
+        <div class="image-preview" id="shop-image-preview"></div>
+      </div>
+      <button class="flora-button field--wide" type="submit">Create shop account <span aria-hidden="true">→</span></button>
+    </form>
+    <p class="auth-panel__switch">Already set up? <a class="flora-text-link" href="/admin/login">Sign in</a></p>
+  </section>
+</main>
 
-          <div class="sign-input-frame" style="justify-content: space-between">
-            <div class="sign-up-frame">
-              <label>Flower shop *</label>
-              <input type="text" name="memberNick" class="member-nick" placeholder="Username" value="" />
-            </div>
-            <div class="sign-up-frame">
-              <label>Phone *</label>
-              <input type="text" name="memberPhone" class="member-phone" placeholder="Phone" value="" />
-            </div>
-          </div>
-          <div class="sign-input-frame" style="justify-content: space-between">
-            <div class="sign-up-frame">
-              <label>Password *</label>
-              <input type="password" name="memberPassword" class="member-password" placeholder="Password" value="" />
-            </div>
-            <div class="sign-up-frame">
-              <label>Repeat password *</label>
-              <input type="password" name="confirmPassword" class="confirm-password" placeholder="Repeat password"
-                value="" />
-            </div>
-          </div>
-
-          <div class="signup-input-frame">
-            <div class="media-frame">
-              <img class="upload-img-frame" src="/img/default.jpeg" />
-              <div class="upload-container">
-                <span class="media-text">Shop image</span>
-                <div class="file-box bs3-primary preview-image" style="margin-top: 25px; display: flex">
-                  <input class="upload-name" value="Choose image" disabled="disabled" />
-                  <label for="input-file" class="file-input-label">Upload Image</label>
-                  <input type="file" id="input-file" class="upload-hidden form-control-file member-image"
-                    name="memberImage" />
-                </div>
-                <p class="thumbnail-desc">
-                  Please upload flower shop image.<br />
-                  Attention only:.jpg, .jpeg, or .png. <br />
-                  formats allowed!
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- value "RESTAURANT" is the backend member type enum; kept unchanged so the backend keeps working -->
-          <input name="memberType" value="RESTAURANT" hidden />
-
-          <button class="signup-btn btn" name="signup" type="submit">
-            Signup
-          </button>
-        </div>
-      </form>
-    </div>
-
-    <script type="text/javascript" src="/js/signup.js"></script>
-
-  <%- include('includes/footer') %>
+<%- include('includes/footer') %>
