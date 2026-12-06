@@ -1,53 +1,37 @@
 import express from 'express'
-import productController from './controllers/product.controller'
-import restaurantController from './controllers/restaurant.controller'
+import admin from './controllers/restaurant.controller'
+import orders from './controllers/order.controller'
+import products from './controllers/product.controller'
 import makeUploader from './libs/utils/uploader'
-const routerAdmin = express.Router()
-
-/* Restaurant */
-routerAdmin.get('/', restaurantController.goHome)
-routerAdmin
-	.get('/login', restaurantController.getLogin)
-	.post('/login', restaurantController.processLogin)
-routerAdmin
-	.get('/signup', restaurantController.getSignup)
-	.post(
-		'/signup',
-		makeUploader('members').single('memberImage'),
-		restaurantController.processSignup,
-	)
-
-routerAdmin.get('/check-me', restaurantController.checkAuthSession)
-routerAdmin.get('/logout', restaurantController.logout)
-
-/* Product */
-routerAdmin.get(
-	'/product/all',
-	restaurantController.verifyRestaurant,
-	productController.getAllProducts,
+const router = express.Router()
+// Administrator responses are private and negotiate HTML or JSON.
+router.use((req, res, next) => {
+	res.set('Cache-Control', 'no-store')
+	res.vary('Accept')
+	next()
+})
+router.get('/', admin.goHome)
+router.get('/login', admin.getLogin).post('/login', admin.processLogin)
+// Public setup is available only until the first administrator exists.
+router.get('/signup', admin.verifySignupAccess, admin.getSignup)
+router.post(
+	'/signup',
+	admin.verifySignupAccess,
+	makeUploader('members').single('memberImage'),
+	admin.processSignup,
 )
-routerAdmin.post(
+router.post('/logout', admin.logout)
+router.get(['/check', '/check-me'], admin.verifyRestaurant, admin.checkAuthSession)
+router.get('/product/all', admin.verifyRestaurant, products.getAllProducts)
+router.post(
 	'/product/create',
-	restaurantController.verifyRestaurant,
+	admin.verifyRestaurant,
 	makeUploader('products').array('productImages', 5),
-	productController.createNewProduct,
+	products.createNewProduct,
 )
-routerAdmin.post(
-	'/product/:id',
-	restaurantController.verifyRestaurant,
-	productController.updateChosenProduct,
-)
-
-/* User */
-routerAdmin.get(
-	'/user/all',
-	restaurantController.verifyRestaurant,
-	restaurantController.getUsers,
-)
-routerAdmin.post(
-	'/user/edit',
-	restaurantController.verifyRestaurant,
-	restaurantController.updateChosenUser,
-)
-
-export default routerAdmin
+router.post('/product/:id', admin.verifyRestaurant, products.updateChosenProduct)
+router.get('/user/all', admin.verifyRestaurant, admin.getUsers)
+router.post('/user/edit', admin.verifyRestaurant, admin.updateChosenUser)
+router.get('/order/all', admin.verifyRestaurant, orders.getAdminOrders)
+router.post('/order/:id/status', admin.verifyRestaurant, orders.updateAdminOrder)
+export default router

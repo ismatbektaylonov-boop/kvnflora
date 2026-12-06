@@ -6,7 +6,7 @@
 	"scripts": {
 		"start": "ts-node src/server.ts",
 		"start:dev": "nodemon --exec ts-node src/server.ts",
-		"build": "tsc",
+		"build": "tsc && node -e \"const { cpSync } = require('node:fs'); for (const dir of ['views', 'public']) cpSync('src/' + dir, 'dist/' + dir, { recursive: true })\"",
 		"start:prod": "node dist/server.js",
 		"train": "nodemon --exec ts-node src/train.ts",
 		"test": "echo \"Error: no test specified\" && exit 1"

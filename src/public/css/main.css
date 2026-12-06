@@ -34,7 +34,8 @@
   list-style: none;
 }
 
-.admin-nav a {
+.admin-nav a,
+.admin-nav button {
   display: block;
   padding: 9px 17px;
   border: 1px solid #12463336;
@@ -42,12 +43,22 @@
   color: var(--green);
   background-color: #fff9;
   font-size: 0.9rem;
+  font-family: inherit;
   font-weight: 600;
   line-height: 1.25;
   text-decoration: none;
 }
 
+.admin-nav form {
+  margin: 0;
+}
+
+.admin-nav button {
+  cursor: pointer;
+}
+
 .admin-nav a:hover,
+.admin-nav button:hover,
 .admin-nav a[aria-current='page'] {
   border-color: var(--green);
   color: #fff;
@@ -55,6 +66,7 @@
 }
 
 .admin-page a:focus-visible,
+.admin-nav button:focus-visible,
 .admin-table-scroll:focus-visible {
   outline: 2px solid var(--green);
   outline-offset: 4px;

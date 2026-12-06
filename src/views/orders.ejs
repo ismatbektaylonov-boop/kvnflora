@@ -1,0 +1,96 @@
+<%- include('includes/header', { page: 'orders', pageTitle: 'Orders' }) %>
+
+<main class="orders-container">
+  <section class="admin-panel orders-panel" aria-labelledby="orders-title">
+    <div class="orders-toolbar">
+      <h1 id="orders-title">Orders</h1>
+      <form method="get" action="/admin/order/all" class="orders-controls">
+        <label for="order-status">Status</label>
+        <select id="order-status" name="orderStatus">
+          <option value="">All orders</option>
+          <% Object.entries(statusLabels).forEach(([value, label]) => { %>
+            <option value="<%= value %>" <%= inquiry.orderStatus === value ? 'selected' : '' %>><%= label %></option>
+          <% }) %>
+        </select>
+        <input type="hidden" name="limit" value="<%= inquiry.limit %>" />
+        <button type="submit">Filter</button>
+      </form>
+    </div>
+
+    <% if (errorMessage) { %>
+      <p class="alert alert-danger" role="alert"><%= errorMessage %></p>
+    <% } %>
+
+    <% if (orders.length === 0) { %>
+      <p class="orders-empty"><%= inquiry.orderStatus ? 'No orders match this status.' : 'No orders to display.' %></p>
+    <% } else { %>
+      <% const amount = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); %>
+      <% const date = new Intl.DateTimeFormat('en', { dateStyle: 'medium' }); %>
+      <% const query = pageUrl(inquiry.page).split('?')[1]; %>
+      <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Orders list">
+        <table class="table table-hover orders-table">
+          <thead class="thead-light">
+            <tr>
+              <th scope="col">Order</th>
+              <th scope="col">Customer</th>
+              <th scope="col">Items</th>
+              <th scope="col">Delivery</th>
+              <th scope="col">Total</th>
+              <th scope="col">Status</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% orders.forEach(order => { %>
+              <tr>
+                <td>
+                  <span class="orders-number" title="<%= order._id %>">#<%= order._id.toString().slice(-8) %></span>
+                  <% if (order.createdAt) { %>
+                    <time datetime="<%= order.createdAt.toISOString() %>"><%= date.format(order.createdAt) %></time>
+                  <% } %>
+                </td>
+                <td><%= order.customer?.memberNick || 'Unavailable' %></td>
+                <td>
+                  <ul class="orders-items">
+                    <% (order.orderItems || []).forEach(item => { %>
+                      <% const product = (order.productData || []).find(entry => entry._id.toString() === item.productId.toString()); %>
+                      <li><%= item.itemQuantity %> × <%= product?.productName || 'Unavailable product' %></li>
+                    <% }) %>
+                  </ul>
+                </td>
+                <td><%= amount.format(order.orderDelivery) %></td>
+                <td class="orders-total"><%= amount.format(order.orderTotal) %></td>
+                <td><span class="orders-status"><%= statusLabels[order.orderStatus] || order.orderStatus %></span></td>
+                <td>
+                  <% if (order.availableStatuses.length) { %>
+                    <form method="post" action="/admin/order/<%= order._id %>/status?<%= query %>" class="orders-controls">
+                      <select name="orderStatus" aria-label="New status for order <%= order._id.toString().slice(-8) %>" required>
+                        <option value="">Change status</option>
+                        <% order.availableStatuses.forEach(value => { %>
+                          <option value="<%= value %>"><%= statusLabels[value] %></option>
+                        <% }) %>
+                      </select>
+                      <button type="submit">Update</button>
+                    </form>
+                  <% } else { %>
+                    <span class="orders-no-action">—</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+
+    <% if (inquiry.page > 1 || hasNext) { %>
+      <nav class="orders-pagination" aria-label="Order pages">
+        <% if (inquiry.page > 1) { %><a href="<%= pageUrl(inquiry.page - 1) %>">Previous</a><% } %>
+        <span>Page <%= inquiry.page %></span>
+        <% if (hasNext) { %><a href="<%= pageUrl(inquiry.page + 1) %>">Next</a><% } %>
+      </nav>
+    <% } %>
+  </section>
+</main>
+
+<%- include('includes/footer') %>

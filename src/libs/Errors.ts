@@ -6,6 +6,7 @@ export enum HttpCode {
 	UNAUTHORIZED = 401,
 	FORBIDDEN = 403,
 	NOT_FOUND = 404,
+	CONFLICT = 409,
 	INTERNAL_SERVER_ERROR = 500,
 }
 
@@ -14,6 +15,10 @@ export enum Message {
 	NO_DATA_FOUND = 'No data is found!',
 	CREATE_FAILED = 'Create is failed!',
 	UPDATE_FAILED = 'Update is failed!',
+	INVALID_INPUT = 'Please check the information you entered.',
+	INVALID_ORDER_STATUS = 'This order cannot move to that status.',
+	PRODUCT_UNAVAILABLE = 'One or more products are unavailable in the requested quantity.',
+	ADMIN_SETUP_COMPLETE = 'The flower shop account already exists. Please log in.',
 
 	USED_NICK_PHONE = 'You are inserting already used nick or phone!',
 	NO_MEMBER_NICK = 'No member with that memberNick!',

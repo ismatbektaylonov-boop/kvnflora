@@ -1,0 +1,108 @@
+.orders-container {
+  width: min(calc(100% - 32px), 1320px);
+  margin: clamp(24px, 5vh, 48px) auto 64px;
+}
+
+.orders-toolbar,
+.orders-controls,
+.orders-pagination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.orders-toolbar {
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.orders-toolbar h1 {
+  margin: 0;
+  font: 400 clamp(1.5rem, 3vw, 1.875rem) / 1.15 Georgia, serif;
+  color: var(--green);
+}
+
+.orders-controls {
+  margin: 0;
+}
+
+.orders-controls label {
+  margin: 0;
+  font-weight: 600;
+}
+
+.orders-controls select,
+.orders-controls button,
+.orders-pagination a {
+  border: 1px solid #12463336;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+}
+
+.orders-controls select,
+.orders-pagination a {
+  background: #fff;
+  color: var(--green);
+}
+
+.orders-controls button {
+  background: var(--green);
+  color: #fff;
+  cursor: pointer;
+}
+
+.orders-controls button:hover {
+  background: #0b3527;
+}
+
+.orders-table {
+  min-width: 760px;
+  margin-bottom: 0;
+}
+
+.orders-table th,
+.orders-table td {
+  vertical-align: middle;
+}
+
+.orders-number,
+.orders-total {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.orders-table time {
+  display: block;
+  color: #526159;
+  font-size: 0.825rem;
+  white-space: nowrap;
+}
+
+.orders-items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.orders-status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e8f0e8;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.orders-empty {
+  margin: 0;
+  color: #526159;
+}
+
+.orders-pagination {
+  justify-content: flex-end;
+  margin-top: 18px;
+}

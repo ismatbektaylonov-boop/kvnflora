@@ -1,19 +1,28 @@
 import { Request, Response } from 'express'
 import Errors, { HttpCode, Message } from '../libs/Errors'
 import { T } from '../libs/types/common'
-import { AdminRequest } from '../libs/types/member'
+import { AdminRequest, Member } from '../libs/types/member'
 import { ProductInput } from '../libs/types/product'
 import ProductService from '../models/Product.service'
 
 const productController: T = {}
 const productService = new ProductService()
 
+productController.getProducts = async (req: Request, res: Response) => {
+	res.json(await productService.getProducts(req.query))
+}
+
+productController.getProduct = async (
+	req: Request<{ id: string }> & { member?: Member },
+	res: Response,
+) => {
+	res.json(await productService.getProduct(req.params.id, req.member?._id))
+}
+
 productController.getAllProducts = async (req: Request, res: Response) => {
 	try {
 		console.log('getAllProducts')
 		const data = await productService.getAllProducts()
-		console.log('data', data)
-		// console.log("req.member", req.member)
 		res.render('products', { products: data })
 	} catch (err) {
 		console.log('ERROR, getAllProducts:', err)
@@ -28,28 +37,22 @@ productController.createNewProduct = async (
 ) => {
 	try {
 		console.log('createNewProduct')
-		console.log('req.files:', req.files)
 		if (!req.files?.length)
-			throw new Errors(HttpCode.INTERNAL_SERVER_ERROR, Message.CREATE_FAILED)
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
 
 		const data: ProductInput = req.body
-		data.productImages = req.files?.map(ele => {
+		data.productImages = req.files.map(ele => {
 			return ele.path.replace(/\\/g, '/')
 		})
 
 		await productService.createNewProduct(data)
-		// console.log('data', data)
-
-		res.send(
-			`<script> alert("Successfully created"); window.location.replace('admin/product/all)</script>`,
-		)
-		res.send('Done')
+		res.redirect(303, '/admin/product/all')
 	} catch (err) {
 		console.log('ERROR, createNewProduct:', err)
 		const message =
 			err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG
-		res.send(
-			`<script> alert("${message}"); window.location.replace('admin/product/all)</script>`,
+		res.status(err instanceof Errors ? err.code : HttpCode.INTERNAL_SERVER_ERROR).send(
+			`<script>alert(${JSON.stringify(message)}); window.location.replace('/admin/product/all')</script>`,
 		)
 	}
 }

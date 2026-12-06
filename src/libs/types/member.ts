@@ -1,5 +1,4 @@
 import { Request } from 'express'
-import { Session } from 'express-session'
 import { Types } from 'mongoose'
 import { MemberStatus, MemberType } from '../enums/member.enum'
 
@@ -10,9 +9,9 @@ export interface Member {
 	memberNick: string
 	memberPhone: string
 	memberPassword?: string
-	memberAddress?: string
-	memberDescription?: string
-	memberImage?: string
+	memberAddress?: string | null
+	memberDesc?: string | null
+	memberImage?: string | null
 	memberPoints: number
 	createdAt: Date
 	updatedAt: Date
@@ -51,9 +50,19 @@ type AdminSessionMember = Pick<Member, 'memberNick' | 'memberType'> & {
 	_id: string
 }
 
+declare module 'express-session' {
+	interface SessionData {
+		member?: AdminSessionMember
+		apiMemberId?: string
+	}
+}
+
+export interface ExtendedRequest extends Request {
+	member: Member
+}
+
 export interface AdminRequest extends Request {
 	member: AdminSessionMember
-	session: Session & { member?: AdminSessionMember }
 	file: Express.Multer.File
 	files: Express.Multer.File[]
 }

@@ -22,7 +22,7 @@
 								</thead>
 								<%
 									// Display labels for the backend collection values (values themselves are unchanged)
-									const typeLabels = { DISH: 'Bouquet', SALAD: 'Flower Box', DESSERT: 'Potted Plant', DRINK: 'Vase', OTHER: 'Other' }
+									const typeLabels = { DISH: 'Bouquet', SALAD: 'Flower Box', DESERT: 'Potted Plant', DRINK: 'Vase', OTHER: 'Other' }
 								%>
 								<!--  LOOP PRODUCTS: START  -->
 								<% products.map(function(value, key) { %>
@@ -91,7 +91,7 @@
 								<select class="product-collection" name="productCollection">
 									<option value="DISH" selected>Bouquet</option>
 									<option value="SALAD">Flower Box</option>
-									<option value="DESSERT">Potted Plant</option>
+								<option value="DESERT">Potted Plant</option>
 									<option value="DRINK">Vase</option>
 									<option value="OTHER">Other</option>
 								</select>
@@ -156,7 +156,7 @@
 						</div>
 
 						<div class="operation-buttons">
-							<button class="btn btn-danger" id="cancel-btn">Cancel</button>
+							<button type="button" class="btn btn-danger" id="cancel-btn">Cancel</button>
 							<button type="submit" class="btn btn-primary" id="create-btn">
 								Create
 							</button>

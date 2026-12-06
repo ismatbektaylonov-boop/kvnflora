@@ -6,8 +6,13 @@
       <li><a href="/admin/login"<% if (activePage === 'login') { %> aria-current="page"<% } %>>Login</a></li>
     <% } else { %>
       <li><a href="/admin/product/all"<% if (activePage === 'products') { %> aria-current="page"<% } %>>Catalog</a></li>
+      <li><a href="/admin/order/all"<% if (activePage === 'orders') { %> aria-current="page"<% } %>>Orders</a></li>
       <li><a href="/admin/user/all"<% if (activePage === 'users') { %> aria-current="page"<% } %>>Users</a></li>
-      <li><a href="/admin/logout" onclick="return confirm('Do you want to logout?')">Logout</a></li>
+      <li>
+        <form action="/admin/logout" method="post" onsubmit="return confirm('Do you want to logout?')">
+          <button type="submit">Logout</button>
+        </form>
+      </li>
     <% } %>
   </ul>
 </nav>

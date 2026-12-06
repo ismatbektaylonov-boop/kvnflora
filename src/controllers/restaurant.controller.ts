@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express'
+import { promisify } from 'node:util'
 import { MemberType } from '../libs/enums/member.enum'
 import Errors, { HttpCode, Message } from '../libs/Errors'
 import { T } from '../libs/types/common'
@@ -6,6 +7,17 @@ import { AdminRequest, LoginInput, Member, MemberInput } from '../libs/types/mem
 import MemberService from '../models/Member.service'
 
 const restaurantController: T = {}
+const memberService = new MemberService()
+
+restaurantController.verifySignupAccess = async (req: Request, res: Response, next: NextFunction) => {
+	if (!(await memberService.hasRestaurant())) {
+		next()
+	} else if (req.accepts(['html', 'json']) === 'json') {
+		throw new Errors(HttpCode.CONFLICT, Message.ADMIN_SETUP_COMPLETE)
+	} else {
+		res.redirect(303, '/admin/login')
+	}
+}
 
 function saveRestaurantSession(req: AdminRequest, member: Member): Promise<void> {
 	if (member.memberType !== MemberType.RESTAURANT) {
@@ -94,7 +106,7 @@ restaurantController.processSignup = async (
 			throw new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG)
 
 		const newMember: MemberInput = req.body
-		newMember.memberImage = req.file?.path.replace(/\\/g, '')
+		newMember.memberImage = file.path.replace(/\\/g, '/')
 		newMember.memberType = MemberType.RESTAURANT
 
 		const memberService = new MemberService()
@@ -112,16 +124,20 @@ restaurantController.processSignup = async (
 	}
 }
 
-
 restaurantController.logout = async (req: AdminRequest, res: Response) => {
 	try {
 		console.log('logout')
-		req.session.destroy(function () {
-			res.redirect('/admin')
-		})
+		if (req.session.apiMemberId) {
+			delete req.session.member
+			await promisify(req.session.save).call(req.session)
+		} else {
+			await promisify(req.session.destroy).call(req.session)
+		}
+		if (req.accepts(['html', 'json']) === 'json') res.status(204).end()
+		else res.redirect(303, '/admin')
 	} catch (err) {
 		console.log('Error,logout', err)
-		res.redirect('/admin')
+		throw err
 	}
 }
 
@@ -157,9 +173,14 @@ restaurantController.checkAuthSession = async (
 ) => {
 	try {
 		console.log('checkAuthSession')
-		if (req.session?.member)
-			res.send(`<script> alert("${req.session.member.memberNick}")</script>`)
-		else res.send(`<script> alert("${Message.NOT_AUTHENTICATED}")</script>`)
+		if (req.session?.member) {
+			if (req.accepts(['html', 'json']) === 'json') {
+				res.json({ member: req.session.member })
+				return
+			}
+			const nickname = JSON.stringify(req.session.member.memberNick).replace(/</g, '\\u003c')
+			res.send(`<script>alert(${nickname})</script>`)
+		} else res.send(`<script> alert("${Message.NOT_AUTHENTICATED}")</script>`)
 	} catch (err) {
 		console.log('Error,checkAuthSession', err)
 		res.send(err)
@@ -174,12 +195,9 @@ restaurantController.verifyRestaurant = (
 	if (req.session?.member?.memberType === MemberType.RESTAURANT) {
 		req.member = req.session.member
 		next()
-	} else {
-		const message = Message.NOT_AUTHENTICATED
-		res.send(
-			`<script> alert("${message}"); window.location.replace('/admin/login'); </script>`,
-		)
-	}
+	} else if (req.accepts(['html', 'json']) === 'json') {
+		throw new Errors(HttpCode.UNAUTHORIZED, Message.NOT_AUTHENTICATED)
+	} else res.redirect(303, '/admin/login')
 }
 
 export default restaurantController

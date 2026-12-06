@@ -1,5 +1,6 @@
 import * as bcrypt from 'bcryptjs'
-import { shapeIntMongooseObjectId } from '../libs/config'
+import { ClientSession, Types } from 'mongoose'
+import { toObjectId } from '../libs/config'
 import { MemberStatus, MemberType } from '../libs/enums/member.enum'
 import Errors, { HttpCode, Message } from '../libs/Errors'
 import {
@@ -20,28 +21,71 @@ class MemberService {
 	/** SPA */
 
 	public async signup(input: MemberInput): Promise<Member> {
-		const salt = await bcrypt.genSalt()
-		input.memberPassword = await bcrypt.hash(input.memberPassword, salt)
+		if (
+			typeof input?.memberNick !== 'string' ||
+			!input.memberNick.trim() ||
+			typeof input.memberPhone !== 'string' ||
+			!input.memberPhone.trim() ||
+			typeof input.memberPassword !== 'string' ||
+			!input.memberPassword ||
+			Buffer.byteLength(input.memberPassword) > 72
+		) {
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+		}
 
+		const password = await bcrypt.hash(input.memberPassword, 10)
 		try {
-			const result = await this.memberModel.create(input)
-			result.memberPassword = ''
-			return result.toJSON() as Member
+			const result = await this.memberModel.create({
+				memberNick: input.memberNick.trim(),
+				memberPhone: input.memberPhone.trim(),
+				memberPassword: password,
+				memberType: MemberType.USER,
+				memberAddress:
+					typeof input.memberAddress === 'string'
+						? input.memberAddress
+						: undefined,
+				memberDesc:
+					typeof input.memberDescription === 'string'
+						? input.memberDescription
+						: undefined,
+			})
+			const { memberPassword, ...member } = result.toObject()
+			return member
 		} catch (err) {
-			console.log('Error, model:signup:', err)
-			throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE)
+			if (
+				err &&
+				typeof err === 'object' &&
+				'code' in err &&
+				err.code === 11000
+			) {
+				throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE)
+			}
+			throw err
 		}
 	}
+
 	public async login(input: LoginInput): Promise<Member> {
-		// TODO: Consider member status later
+		return this.loginAs(input, MemberType.USER)
+	}
+
+	private async loginAs(
+		input: LoginInput,
+		memberType: MemberType,
+	): Promise<Member> {
+		if (
+			typeof input?.memberNick !== 'string' ||
+			typeof input.memberPassword !== 'string'
+		) {
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+		}
 		const member = await this.memberModel
-			.findOne(
-				{
-					memberNick: input.memberNick,
-					memberStatus: { $ne: MemberStatus.DELETE },
-				},
-				{ memberNick: 1, memberPassword: 1, memberStatus: 1 },
-			)
+			.findOne({
+				memberNick: input.memberNick,
+				memberType,
+				memberStatus: { $ne: MemberStatus.DELETE },
+			})
+			.select('+memberPassword')
+			.lean()
 			.exec()
 		if (!member) {
 			throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK)
@@ -58,56 +102,154 @@ class MemberService {
 			throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD)
 		}
 
-		return (await this.memberModel.findById(member._id).lean().exec()) as Member
+		const { memberPassword, ...profile } = member
+		return profile
+	}
+
+	public async getRestaurant() {
+		const restaurant = await this.memberModel
+			.findOne({
+				memberType: MemberType.RESTAURANT,
+				memberStatus: { $nin: [MemberStatus.BLOCK, MemberStatus.DELETE] },
+			})
+			.select('memberNick memberImage memberAddress memberDesc')
+			.lean()
+			.exec()
+		if (!restaurant) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
+		return restaurant
+	}
+
+	public getTopUsers() {
+		return this.memberModel
+			.find({
+				memberType: MemberType.USER,
+				memberStatus: { $nin: [MemberStatus.BLOCK, MemberStatus.DELETE] },
+			})
+			.select('memberNick memberImage memberPoints')
+			.sort({ memberPoints: -1, _id: 1 })
+			.limit(10)
+			.lean()
+			.exec()
+	}
+
+	public getActiveMember(id: string): Promise<Member | null> {
+		return this.memberModel
+			.findOne({
+				_id: toObjectId(id),
+				memberType: MemberType.USER,
+				memberStatus: { $nin: [MemberStatus.BLOCK, MemberStatus.DELETE] },
+			})
+			.lean()
+			.exec()
+	}
+
+	public async updateMember(
+		id: Types.ObjectId,
+		input: Partial<MemberInput> & { memberDesc?: string },
+	) {
+		const fields = [
+			'memberNick',
+			'memberPhone',
+			'memberAddress',
+			'memberImage',
+		] as const
+		const updates: Record<string, string> = {}
+		for (const field of fields) {
+			const value = input[field]
+			if (value === undefined) continue
+			if (
+				typeof value !== 'string' ||
+				(['memberNick', 'memberPhone'].includes(field) && !value.trim())
+			) {
+				throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+			}
+			updates[field] = value.trim()
+		}
+		const description = input.memberDesc ?? input.memberDescription
+		if (description !== undefined) {
+			if (typeof description !== 'string')
+				throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+			updates.memberDesc = description
+		}
+		if (Object.keys(updates).length === 0)
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+
+		try {
+			const result = await this.memberModel
+				.findOneAndUpdate(
+					{
+						_id: id,
+						memberType: MemberType.USER,
+						memberStatus: { $nin: [MemberStatus.BLOCK, MemberStatus.DELETE] },
+					},
+					{ $set: updates },
+					{ returnDocument: 'after', runValidators: true },
+				)
+				.lean()
+				.exec()
+			if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
+			return result
+		} catch (err) {
+			if (
+				err &&
+				typeof err === 'object' &&
+				'code' in err &&
+				err.code === 11000
+			) {
+				throw new Errors(HttpCode.BAD_REQUEST, Message.USED_NICK_PHONE)
+			}
+			throw err
+		}
+	}
+
+	public async addUserPoint(memberId: Types.ObjectId, session: ClientSession) {
+		const result = await this.memberModel.updateOne(
+			{
+				_id: memberId,
+				memberType: MemberType.USER,
+				memberStatus: { $nin: [MemberStatus.BLOCK, MemberStatus.DELETE] },
+			},
+			{ $inc: { memberPoints: 1 } },
+			{ session },
+		)
+		if (!result.matchedCount)
+			throw new Errors(HttpCode.FORBIDDEN, Message.NOT_AUTHENTICATED)
 	}
 
 	/** SSR */
+	public async hasRestaurant(): Promise<boolean> {
+		return !!(await this.memberModel.exists({ memberType: MemberType.RESTAURANT }))
+	}
 
-	// public async processSignup(): Promise<void> {
-	// 	console.log('process Signup')
-	// }
 	public async processSignup(input: MemberInput): Promise<Member> {
-		const exist = await this.memberModel
-			.findOne({ memberType: MemberType.RESTAURANT })
-			.exec()
+		if (await this.hasRestaurant()) {
+			throw new Errors(HttpCode.CONFLICT, Message.ADMIN_SETUP_COMPLETE)
+		}
+		await this.memberModel.init()
 
-		console.log('exist:', exist)
-		if (exist) throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED)
-
-		console.log('before salt:', input.memberPassword)
 		const salt = await bcrypt.genSalt()
 		input.memberPassword = await bcrypt.hash(input.memberPassword, salt)
-		console.log('after salt:', input.memberPassword)
 
 		try {
-			const result = await this.memberModel.create(input)
+			const result = await this.memberModel.create({
+				memberNick: input.memberNick,
+				memberPhone: input.memberPhone,
+				memberPassword: input.memberPassword,
+				memberImage: input.memberImage,
+				memberType: MemberType.RESTAURANT,
+			})
 			result.memberPassword = ''
 			return result as Member
 		} catch (err) {
+			if (err && typeof err === 'object' && 'code' in err && err.code === 11000 && await this.hasRestaurant()) {
+				throw new Errors(HttpCode.CONFLICT, Message.ADMIN_SETUP_COMPLETE)
+			}
 			throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED)
 		}
 	}
 
 	public async processLogin(input: LoginInput): Promise<Member> {
-		const member = await this.memberModel
-			.findOne(
-				{ memberNick: input.memberNick },
-				{ memberNick: 1, memberPassword: 1 },
-			)
-			.exec()
-		if (!member) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK)
-
-		// const isMatch = input.memberPassword === member.memberPassword
-		const isMatch = await bcrypt.compare(
-			input.memberPassword,
-			member.memberPassword,
-		)
-
-		if (!isMatch) {
-			throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD)
-		}
-
-		return (await this.memberModel.findById(member._id).exec()) as Member
+		return this.loginAs(input, MemberType.RESTAURANT)
 	}
 
 	public async getUsers(): Promise<Member[]> {
@@ -120,12 +262,22 @@ class MemberService {
 	}
 
 	public async updateChosenUser(input: MemberUpdateInput): Promise<Member> {
-		input._id = shapeIntMongooseObjectId(input._id)
+		const id = toObjectId(input?._id)
+		if (
+			!input.memberStatus ||
+			!Object.values(MemberStatus).includes(input.memberStatus)
+		) {
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+		}
 
 		const result = await this.memberModel
-			.findByIdAndUpdate({ _id: input._id }, input, { new: true })
+			.findOneAndUpdate(
+				{ _id: id, memberType: MemberType.USER },
+				{ $set: { memberStatus: input.memberStatus } },
+				{ returnDocument: 'after', runValidators: true },
+			)
 			.exec()
-		if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED)
+		if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
 
 		return result as Member
 	}

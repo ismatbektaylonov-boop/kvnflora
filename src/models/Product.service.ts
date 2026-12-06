@@ -1,11 +1,16 @@
-import { shapeIntMongooseObjectId } from '../libs/config'
+import { Types } from 'mongoose'
+import { readPagination, toObjectId } from '../libs/config'
+import { ProductCollection, ProductStatus } from '../libs/enums/product.enum'
+import { ViewGroup } from '../libs/enums/view.enum'
 import Errors, { HttpCode, Message } from '../libs/Errors'
 import {
 	Product,
 	ProductInput,
 	ProductUpdateInput,
 } from '../libs/types/product'
+import { ViewInput } from '../libs/types/view'
 import ProductModel from '../schema/Product.model'
+import ViewModel from '../schema/View.model'
 
 class ProductService {
 	private readonly productModel
@@ -14,6 +19,101 @@ class ProductService {
 		this.productModel = ProductModel
 	}
 	/* SPA */
+	public getProducts(query: {
+		page?: unknown
+		limit?: unknown
+		productCollection?: unknown
+		search?: unknown
+	}) {
+		const { limit, offset } = readPagination(query.page, query.limit)
+		const { productCollection, search } = query
+		if (
+			productCollection !== undefined &&
+			!Object.values(ProductCollection).includes(
+				productCollection as ProductCollection,
+			)
+		) {
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+		}
+		if (
+			search !== undefined &&
+			(typeof search !== 'string' || search.length > 100)
+		) {
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+		}
+		const filter = {
+			productStatus: ProductStatus.PROCESS,
+			...(productCollection !== undefined
+				? { productCollection: productCollection as ProductCollection }
+				: {}),
+			...(search
+				? {
+						productName: new RegExp(
+							(search as string).replace(/[.*+?^\${}()|[\]\\]/g, '\\$&'),
+							'i',
+						),
+					}
+				: {}),
+		}
+		return this.productModel
+			.find(filter)
+			.sort({ createdAt: -1, _id: -1 })
+			.skip(offset)
+			.limit(limit)
+			.lean()
+			.exec()
+	}
+
+	public async getProduct(id: string, memberId?: Types.ObjectId) {
+		const filter = { _id: toObjectId(id), productStatus: ProductStatus.PROCESS }
+		const readProduct = async () => {
+			const product = await this.productModel.findOne(filter).lean().exec()
+			if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
+			return product
+		}
+		if (!memberId) return readProduct()
+
+		const view: ViewInput = {
+			memberId,
+			viewRefId: filter._id,
+			viewGroup: ViewGroup.PRODUCT,
+		}
+		try {
+			return await this.productModel.db.transaction(async session => {
+				const product = await this.productModel
+					.findOne(filter)
+					.session(session)
+					.lean()
+					.exec()
+				if (!product)
+					throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
+				const now = new Date()
+				const recorded = await ViewModel.updateOne(
+					view,
+					{ $setOnInsert: { ...view, createdAt: now, updatedAt: now } },
+					{
+						upsert: true,
+						session,
+						timestamps: false,
+					},
+				)
+				if (recorded.upsertedCount) {
+					await this.productModel.updateOne(
+						filter,
+						{ $inc: { productViews: 1 } },
+						{ session, timestamps: false },
+					)
+					product.productViews = (product.productViews ?? 0) + 1
+				}
+				return product
+			})
+		} catch (err) {
+			// A concurrent request may have recorded the same member's view.
+			if (err && typeof err === 'object' && 'code' in err && err.code === 11000)
+				return readProduct()
+			throw err
+		}
+	}
 
 	/* SSR */
 	public async getAllProducts(): Promise<Product[]> {
@@ -36,12 +136,38 @@ class ProductService {
 		id: string,
 		input: ProductUpdateInput,
 	): Promise<Product> {
-		id = shapeIntMongooseObjectId(id)
+		const productId = toObjectId(id)
+		const fields = [
+			'productStatus',
+			'productCollection',
+			'productName',
+			'productPrice',
+			'productLeftCount',
+			'productSize',
+			'productVolume',
+			'productDesc',
+			'productImages',
+			'productViews',
+		] as const
+		const updates = Object.fromEntries(
+			fields
+				.filter(field => input?.[field] !== undefined)
+				.map(field => [field, input[field]]),
+		)
+		if (!Object.keys(updates).length) {
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+		}
 		const result = await this.productModel
-			.findOneAndUpdate({ _id: id }, input, { new: true })
+			.findByIdAndUpdate(
+				productId,
+				{ $set: updates },
+				{
+					returnDocument: 'after',
+					runValidators: true,
+				},
+			)
 			.exec()
-		if (!result) throw new Errors(HttpCode.NOT_MODIFIED, Message.UPDATE_FAILED)
-		console.log('result:', result)
+		if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
 		return result as Product
 	}
 }

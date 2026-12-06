@@ -53,4 +53,9 @@ const memberSchema = new Schema(
 	{ timestamps: true }, // updatedAt, createdAt
 )
 
+memberSchema.index(
+	{ memberType: 1 },
+	{ unique: true, partialFilterExpression: { memberType: MemberType.RESTAURANT } },
+)
+
 export default mongoose.model('Member', memberSchema)
