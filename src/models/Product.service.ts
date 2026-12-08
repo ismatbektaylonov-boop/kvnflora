@@ -1,6 +1,6 @@
 import { Types } from 'mongoose'
 import { readPagination, toObjectId } from '../libs/config'
-import { ProductCollection, ProductStatus } from '../libs/enums/product.enum'
+import { ProductCollection, ProductStatus, signatureProductCollections } from '../libs/enums/product.enum'
 import { ViewGroup } from '../libs/enums/view.enum'
 import Errors, { HttpCode, Message } from '../libs/Errors'
 import {
@@ -64,6 +64,20 @@ class ProductService {
 			.exec()
 	}
 
+	public getSignatureProducts() {
+		return this.productModel.aggregate<Product>([
+			{ $match: {
+				productStatus: ProductStatus.PROCESS,
+				productCollection: { $in: signatureProductCollections },
+				isSignature: true,
+			} },
+			{ $addFields: { signatureRank: { $ifNull: ['$signatureOrder', Number.MAX_SAFE_INTEGER] } } },
+			{ $sort: { signatureRank: 1, createdAt: -1, _id: 1 } },
+			{ $limit: 3 },
+			{ $project: { signatureRank: 0 } },
+		]).exec()
+	}
+
 	public async getProduct(id: string, memberId?: Types.ObjectId) {
 		const filter = { _id: toObjectId(id), productStatus: ProductStatus.PROCESS }
 		const readProduct = async () => {
@@ -123,7 +137,15 @@ class ProductService {
 		return result as Product[]
 	}
 
+	public async getAdminProduct(id: string) {
+		const product = await this.productModel.findById(toObjectId(id)).lean().exec()
+		if (!product) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
+		return product
+	}
+
 	public async createNewProduct(input: ProductInput): Promise<Product> {
+		if (input.isSignature && !signatureProductCollections.includes(input.productCollection))
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_SIGNATURE_CATEGORY)
 		try {
 			return (await this.productModel.create(input)) as Product
 		} catch (err) {
@@ -135,8 +157,23 @@ class ProductService {
 	public async updateChosenProduct(
 		id: string,
 		input: ProductUpdateInput,
+		expectedRevision?: Date | null,
 	): Promise<Product> {
-		const productId = toObjectId(id)
+		if (input.isSignature !== undefined && typeof input.isSignature !== 'boolean')
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
+
+		const category = input.productCollection
+		const leavingSignatureCategories = category !== undefined && !signatureProductCollections.includes(category)
+		if (input.isSignature && leavingSignatureCategories)
+			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_SIGNATURE_CATEGORY)
+
+		const filter = {
+			_id: toObjectId(id),
+			...(expectedRevision === undefined ? {} : { updatedAt: expectedRevision }),
+			...(input.isSignature && category === undefined
+				? { productCollection: { $in: signatureProductCollections } }
+				: {}),
+		}
 		const fields = [
 			'productStatus',
 			'productCollection',
@@ -145,6 +182,11 @@ class ProductService {
 			'productLeftCount',
 			'productSize',
 			'productVolume',
+			'productWeight',
+			'productHeight',
+			'productDiameter',
+			'isSignature',
+			'signatureOrder',
 			'productDesc',
 			'productImages',
 			'productViews',
@@ -154,12 +196,16 @@ class ProductService {
 				.filter(field => input?.[field] !== undefined)
 				.map(field => [field, input[field]]),
 		)
+		if (leavingSignatureCategories || input.isSignature === false) {
+			updates.isSignature = false
+			updates.signatureOrder = null
+		}
 		if (!Object.keys(updates).length) {
 			throw new Errors(HttpCode.BAD_REQUEST, Message.INVALID_INPUT)
 		}
 		const result = await this.productModel
-			.findByIdAndUpdate(
-				productId,
+			.findOneAndUpdate(
+				filter,
 				{ $set: updates },
 				{
 					returnDocument: 'after',
@@ -167,7 +213,11 @@ class ProductService {
 				},
 			)
 			.exec()
-		if (!result) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
+		if (!result) {
+			if (expectedRevision !== undefined)
+				throw new Errors(HttpCode.CONFLICT, Message.PRODUCT_EDIT_CONFLICT)
+			throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND)
+		}
 		return result as Product
 	}
 }

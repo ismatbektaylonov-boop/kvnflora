@@ -5,7 +5,15 @@ import {
 	ProductStatus,
 } from '../enums/product.enum'
 
-export interface Product {
+interface ProductOptions {
+	isSignature?: boolean
+	signatureOrder?: number | null
+	productWeight?: number | null // Kilograms
+	productHeight?: number | null // Centimeters
+	productDiameter?: number | null // Centimeters
+}
+
+export interface Product extends ProductOptions {
 	_id: Types.ObjectId
 	productStatus: ProductStatus
 	productCollection: ProductCollection
@@ -19,7 +27,7 @@ export interface Product {
 	productViews: number
 }
 
-export interface ProductInput {
+export interface ProductInput extends ProductOptions {
 	productStatus?: ProductStatus
 	productCollection: ProductCollection
 	productName: string
@@ -32,8 +40,7 @@ export interface ProductInput {
 	productViews?: number
 }
 
-export interface ProductUpdateInput {
-	_id: Types.ObjectId
+export interface ProductUpdateInput extends ProductOptions {
 	productStatus?: ProductStatus
 	productCollection?: ProductCollection
 	productName?: string

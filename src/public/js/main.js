@@ -21,14 +21,22 @@ for (const form of document.querySelectorAll('form[data-product-form]')) {
   const category = form.elements.namedItem('productCollection')
   const size = form.querySelector('[data-product-size]')
   const volume = form.querySelector('[data-product-volume]')
+  const signature = form.elements.namedItem('isSignature')
+  const signatureOrder = form.elements.namedItem('signatureOrder')
   const updateFields = () => {
     const isVase = category.value === 'DRINK'
     size.hidden = isVase
     size.querySelector('select').disabled = isVase
     volume.hidden = !isVase
     volume.querySelector('select').disabled = !isVase
+    if (signature && signatureOrder) {
+      const eligible = category.value === 'DISH' || category.value === 'SALAD'
+      signature.disabled = !eligible
+      signatureOrder.disabled = !eligible || !signature.checked
+    }
   }
   category.addEventListener('change', updateFields)
+  signature?.addEventListener('change', updateFields)
   updateFields()
 }
 

@@ -1,6 +1,5 @@
 <%- include('includes/header', { page: 'products', pageTitle: 'Catalog', stylesheet: 'workspace' }) %>
 <%
-  const typeLabels = { DISH: 'Bouquet', SALAD: 'Flower box', DESERT: 'Potted plant', DRINK: 'Vase', OTHER: 'Other' };
   const statusLabels = { PAUSE: 'Paused', PROCESS: 'Available', DELETE: 'Archived' };
   const prices = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
   const showForm = typeof errorMessage !== 'undefined' && Boolean(errorMessage);
@@ -22,49 +21,7 @@
     <% if (showForm) { %><p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p><% } %>
     <form action="/admin/product/create" method="post" enctype="multipart/form-data" class="field-grid" data-product-form>
       <input name="productStatus" type="hidden" value="PAUSE" />
-      <div class="field field--wide">
-        <label for="product-name">Product name</label>
-        <input id="product-name" name="productName" type="text" required />
-      </div>
-      <div class="field">
-        <label for="product-price">Price (USD)</label>
-        <input id="product-price" name="productPrice" type="number" min="0" step="0.01" required />
-      </div>
-      <div class="field">
-        <label for="product-stock">In stock</label>
-        <input id="product-stock" name="productLeftCount" type="number" min="0" step="1" required />
-      </div>
-      <div class="field">
-        <label for="product-type">Category</label>
-        <select id="product-type" name="productCollection">
-          <% Object.entries(typeLabels).forEach(([value, label]) => { %><option value="<%= value %>"><%= label %></option><% }) %>
-        </select>
-      </div>
-      <div class="field" data-product-size>
-        <label for="product-size">Size</label>
-        <select id="product-size" name="productSize">
-          <option value="SMALL">Small</option>
-          <option value="NORMAL" selected>Standard</option>
-          <option value="LARGE">Large</option>
-          <option value="SET">Set</option>
-        </select>
-      </div>
-      <div class="field" data-product-volume hidden>
-        <label for="product-volume">Vase volume</label>
-        <select id="product-volume" name="productVolume" disabled>
-          <% [0.5, 1, 1.2, 1.5, 2].forEach(volume => { %><option value="<%= volume %>" <%= volume === 1 ? 'selected' : '' %>><%= volume %> L</option><% }) %>
-        </select>
-      </div>
-      <div class="field field--wide">
-        <label for="product-description">Description</label>
-        <textarea id="product-description" name="productDesc"></textarea>
-      </div>
-      <div class="field field--wide">
-        <label for="product-images">Product images</label>
-        <input id="product-images" name="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple required aria-describedby="product-images-help" data-image-preview="product-image-preview" data-max-files="5" />
-        <small id="product-images-help">Choose up to five JPG, PNG, or WebP images. Each can be up to 5 MB.</small>
-        <div class="image-preview" id="product-image-preview"></div>
-      </div>
+      <%- include('includes/product-fields', { values: {}, editing: false, images: [] }) %>
       <div class="flora-actions field--wide">
         <button class="flora-button" type="submit">Create product</button>
         <button class="flora-button flora-button--outline" type="button" data-close-section="product-form">Cancel</button>
@@ -80,7 +37,7 @@
       <% products.forEach(product => { %>
         <% const photo = product.productImages?.[0]?.replaceAll('\\', '/').replace(/^\/+/, ''); %>
         <% const hasPhoto = photo && /^uploads\/products\/[\w-]+\.(jpe?g|png|webp)$/i.test(photo); %>
-        <article class="catalog-card">
+        <article class="catalog-card" id="product-<%= product._id %>">
           <div class="catalog-card__image<%= hasPhoto ? '' : ' catalog-card__image--empty' %>">
             <img src="<%= hasPhoto ? '/' + photo : '/img/storefront/kvnflora-mark.png' %>" alt="" loading="lazy" />
           </div>
@@ -94,6 +51,7 @@
                 <option value="<%= value %>" <%= product.productStatus === value ? 'selected' : '' %>><%= label %></option>
               <% }) %>
             </select>
+            <a class="flora-button flora-button--outline catalog-card__edit" href="/admin/product/<%= product._id %>/edit" aria-label="Edit <%= product.productName %>">Edit</a>
           </div>
         </article>
       <% }) %>

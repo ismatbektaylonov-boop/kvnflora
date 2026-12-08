@@ -1,0 +1,71 @@
+<div class="field field--wide">
+  <label for="product-name">Product name</label>
+  <input id="product-name" name="productName" value="<%= values.productName ?? '' %>" type="text" required />
+</div>
+<div class="field">
+  <label for="product-price">Price (USD)</label>
+  <input id="product-price" name="productPrice" value="<%= values.productPrice ?? '' %>" type="number" min="0" step="0.01" required />
+</div>
+<div class="field">
+  <label for="product-stock">In stock</label>
+  <input id="product-stock" name="productLeftCount" value="<%= values.productLeftCount ?? '' %>" type="number" min="0" step="1" required />
+</div>
+<div class="field">
+  <label for="product-type">Category</label>
+  <select id="product-type" name="productCollection">
+    <% Object.entries(typeLabels).forEach(([value, label]) => { %><option value="<%= value %>" <%= values.productCollection === value ? 'selected' : '' %>><%= label %></option><% }) %>
+  </select>
+</div>
+<div class="field" data-product-size>
+  <label for="product-size">Size</label>
+  <select id="product-size" name="productSize">
+    <% Object.entries({ SMALL: 'Small', NORMAL: 'Standard', LARGE: 'Large', SET: 'Set' }).forEach(([value, label]) => { %>
+      <option value="<%= value %>" <%= (values.productSize ?? 'NORMAL') === value ? 'selected' : '' %>><%= label %></option>
+    <% }) %>
+  </select>
+</div>
+<div class="field" data-product-volume hidden>
+  <label for="product-volume">Vase volume</label>
+  <select id="product-volume" name="productVolume" disabled>
+    <% [0.5, 1, 1.2, 1.5, 2].forEach(volume => { %><option value="<%= volume %>" <%= Number(values.productVolume ?? 1) === volume ? 'selected' : '' %>><%= volume %> L</option><% }) %>
+  </select>
+</div>
+<div class="field">
+  <label for="product-weight">Weight (kg)</label>
+  <input id="product-weight" name="productWeight" value="<%= values.productWeight ?? '' %>" type="number" min="0.001" step="0.001" />
+</div>
+<div class="field">
+  <label for="product-height">Height (cm)</label>
+  <input id="product-height" name="productHeight" value="<%= values.productHeight ?? '' %>" type="number" min="0.1" step="0.1" />
+</div>
+<div class="field">
+  <label for="product-diameter">Diameter (cm)</label>
+  <input id="product-diameter" name="productDiameter" value="<%= values.productDiameter ?? '' %>" type="number" min="0.1" step="0.1" />
+</div>
+<div class="field field--wide" data-signature-settings>
+  <label class="product-signature-toggle" for="signature-included">
+    <input id="signature-included" type="checkbox" name="isSignature" value="true" <%= values.isSignature === true || values.isSignature === 'true' ? 'checked' : '' %> aria-describedby="signature-eligibility" />
+    Include in Signature Collection
+  </label>
+  <small id="signature-eligibility">Available for bouquets and flower boxes.</small>
+  <div class="field">
+    <label for="signature-order">Signature Display Order</label>
+    <input id="signature-order" type="number" name="signatureOrder" min="1" step="1" value="<%= values.signatureOrder ?? '' %>" />
+    <small>Lower numbers appear first.</small>
+  </div>
+</div>
+<div class="field field--wide">
+  <label for="product-description">Description</label>
+  <textarea id="product-description" name="productDesc"><%= values.productDesc ?? '' %></textarea>
+</div>
+<div class="field field--wide">
+  <label for="product-images">Product images</label>
+  <input id="product-images" name="productImages" type="file" accept="image/jpeg,image/png,image/webp" multiple <%= editing ? '' : 'required' %> aria-describedby="product-images-help" data-image-preview="product-image-preview" data-max-files="5" />
+  <small id="product-images-help">Choose up to five JPG, PNG, or WebP images. Each can be up to 5 MB.<% if (editing) { %> Leave blank to keep the current images. New uploads replace the current images.<% } %></small>
+  <% if (images.length) { %>
+    <div class="image-preview" role="group" aria-label="Current product images">
+      <% images.forEach(image => { %><img src="/<%= image %>" alt="" /><% }) %>
+    </div>
+  <% } %>
+  <div class="image-preview" id="product-image-preview"></div>
+</div>

@@ -6,6 +6,15 @@ import {
 	ProductVolume,
 } from '../libs/enums/product.enum'
 
+const measurement = {
+	type: Number,
+	validate: {
+		// Empty optional form inputs are cast to null by Mongoose.
+		validator: (value: number | null) => value === null || (Number.isFinite(value) && value > 0),
+		message: 'Product measurements must be positive numbers.',
+	},
+}
+
 const productSchema = new Schema(
 	{
 		productStatus: {
@@ -48,6 +57,21 @@ const productSchema = new Schema(
 			type: Number,
 			enum: ProductVolume,
 			default: ProductVolume.ONE,
+		},
+
+		productWeight: measurement,
+		productHeight: measurement,
+		productDiameter: measurement,
+
+		isSignature: {
+			type: Boolean,
+			default: false,
+		},
+
+		signatureOrder: {
+			type: Number,
+			min: 1,
+			validate: (value: number | null) => value === null || Number.isSafeInteger(value),
 		},
 
 		productDesc: {

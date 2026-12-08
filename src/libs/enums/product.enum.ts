@@ -26,3 +26,8 @@ export enum ProductCollection {
 	DRINK = 'DRINK',
 	OTHER = 'OTHER',
 }
+
+export const signatureProductCollections: readonly ProductCollection[] = [
+	ProductCollection.DISH,
+	ProductCollection.SALAD,
+]

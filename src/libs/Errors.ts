@@ -15,6 +15,8 @@ export enum Message {
 	NO_DATA_FOUND = 'No data is found!',
 	CREATE_FAILED = 'Create is failed!',
 	UPDATE_FAILED = 'Update is failed!',
+	INVALID_SIGNATURE_CATEGORY = 'Only bouquets and flower boxes can be included in the Signature Collection.',
+	PRODUCT_EDIT_CONFLICT = 'This product changed while you were editing it. Reload it before saving.',
 	INVALID_INPUT = 'Please check the information you entered.',
 	INVALID_ORDER_STATUS = 'This order cannot move to that status.',
 	PRODUCT_UNAVAILABLE = 'One or more products are unavailable in the requested quantity.',

@@ -27,6 +27,7 @@ router.get('/member/top-users', memberController.getTopUsers)
 
 /** Product */
 router.get('/product/all', productController.getProducts)
+router.get('/product/signature', productController.getSignatureProducts)
 router.get(
 	'/product/:id',
 	memberController.retrieveAuth,

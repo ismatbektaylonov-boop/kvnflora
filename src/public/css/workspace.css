@@ -5,6 +5,20 @@
   font: 650 2.25rem/1 var(--flora-serif);
 }
 
+.product-signature-toggle {
+  display: flex;
+  min-height: 44px;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+}
+.product-signature-toggle input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: var(--flora-green);
+}
+
 .catalog-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 218px), 1fr));
@@ -50,6 +64,8 @@
 .catalog-card__price { color: var(--flora-deep); font-size: 1.2rem; font-weight: 800; }
 .catalog-card__stock { color: var(--flora-muted); font-size: 0.79rem; }
 .catalog-card__body .flora-select { width: min(100%, 155px); margin-top: 8px; }
+.catalog-card__edit { margin-top: 8px; }
+.catalog-card[id] { scroll-margin-top: 100px; }
 
 .orders-workspace { max-width: 1310px; }
 .order-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }

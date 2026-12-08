@@ -1,0 +1,41 @@
+<%- include('includes/header', { page: 'products', pageTitle: 'Edit product', stylesheet: 'workspace' }) %>
+<%
+  const failure = typeof errorMessage === 'string' ? errorMessage : '';
+  const stale = typeof changed !== 'undefined' && changed;
+%>
+<main id="main-content" class="admin-shell workspace">
+  <header class="page-heading">
+    <div>
+      <h1>Edit product</h1>
+      <% if (product) { %><p><%= product.productName %></p><% } %>
+    </div>
+    <a class="flora-button flora-button--outline" href="/admin/product/all">Back to catalog</a>
+  </header>
+
+  <% if (failure) { %><p class="flora-feedback" data-error="true" role="alert"><%= failure %></p><% } %>
+  <% if (product) { %>
+    <%
+      const editPath = '/admin/product/' + product._id + '/edit';
+      const values = { ...product, ...(typeof draft === 'object' && draft ? draft : {}) };
+      const version = typeof revision === 'string' ? revision : product.updatedAt?.toISOString() ?? '';
+      const images = (product.productImages ?? [])
+        .map(image => image.replaceAll('\\', '/').replace(/^\/+/, ''))
+        .filter(image => /^uploads\/products\/[\w-]+\.(jpe?g|png|webp)$/i.test(image));
+    %>
+    <section class="flora-panel product-editor" aria-label="Product information">
+      <form action="<%= editPath %>" method="post" enctype="multipart/form-data" class="field-grid" data-product-form>
+        <input type="hidden" name="revision" value="<%= version %>" />
+        <%- include('includes/product-fields', { values, editing: true, images }) %>
+        <div class="flora-actions field--wide">
+          <% if (stale) { %>
+            <a class="flora-button" href="<%= editPath %>">Reload product</a>
+          <% } else { %>
+            <button class="flora-button" type="submit">Save changes</button>
+          <% } %>
+          <a class="flora-button flora-button--outline" href="/admin/product/all#product-<%= product._id %>">Cancel</a>
+        </div>
+      </form>
+    </section>
+  <% } %>
+</main>
+<%- include('includes/footer') %>
