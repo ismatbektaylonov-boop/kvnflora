@@ -25,8 +25,10 @@ for (const form of document.querySelectorAll('form[data-product-form]')) {
   const signatureOrder = form.elements.namedItem('signatureOrder')
   const updateFields = () => {
     const isVase = category.value === 'DRINK'
-    size.hidden = isVase
-    size.querySelector('select').disabled = isVase
+    if (size) {
+      size.hidden = isVase
+      size.querySelector('select').disabled = isVase
+    }
     volume.hidden = !isVase
     volume.querySelector('select').disabled = !isVase
     if (signature && signatureOrder) {

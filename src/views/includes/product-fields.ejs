@@ -16,14 +16,16 @@
     <% Object.entries(typeLabels).forEach(([value, label]) => { %><option value="<%= value %>" <%= values.productCollection === value ? 'selected' : '' %>><%= label %></option><% }) %>
   </select>
 </div>
-<div class="field" data-product-size>
-  <label for="product-size">Size</label>
-  <select id="product-size" name="productSize">
-    <% Object.entries({ SMALL: 'Small', NORMAL: 'Standard', LARGE: 'Large', SET: 'Set' }).forEach(([value, label]) => { %>
-      <option value="<%= value %>" <%= (values.productSize ?? 'NORMAL') === value ? 'selected' : '' %>><%= label %></option>
-    <% }) %>
-  </select>
-</div>
+<% if (editing) { %>
+  <div class="field" data-product-size>
+    <label for="product-size">Size</label>
+    <select id="product-size" name="productSize">
+      <% Object.entries({ SMALL: 'Small', NORMAL: 'Standard', LARGE: 'Large', SET: 'Set' }).forEach(([value, label]) => { %>
+        <option value="<%= value %>" <%= (values.productSize ?? 'NORMAL') === value ? 'selected' : '' %>><%= label %></option>
+      <% }) %>
+    </select>
+  </div>
+<% } %>
 <div class="field" data-product-volume hidden>
   <label for="product-volume">Vase volume</label>
   <select id="product-volume" name="productVolume" disabled>
@@ -42,18 +44,20 @@
   <label for="product-diameter">Diameter (cm)</label>
   <input id="product-diameter" name="productDiameter" value="<%= values.productDiameter ?? '' %>" type="number" min="0.1" step="0.1" />
 </div>
-<div class="field field--wide" data-signature-settings>
-  <label class="product-signature-toggle" for="signature-included">
-    <input id="signature-included" type="checkbox" name="isSignature" value="true" <%= values.isSignature === true || values.isSignature === 'true' ? 'checked' : '' %> aria-describedby="signature-eligibility" />
-    Include in Signature Collection
-  </label>
-  <small id="signature-eligibility">Available for bouquets and flower boxes.</small>
-  <div class="field">
-    <label for="signature-order">Signature Display Order</label>
-    <input id="signature-order" type="number" name="signatureOrder" min="1" step="1" value="<%= values.signatureOrder ?? '' %>" />
-    <small>Lower numbers appear first.</small>
+<% if (editing) { %>
+  <div class="field field--wide" data-signature-settings>
+    <label class="product-signature-toggle" for="signature-included">
+      <input id="signature-included" type="checkbox" name="isSignature" value="true" <%= values.isSignature === true || values.isSignature === 'true' ? 'checked' : '' %> aria-describedby="signature-eligibility" />
+      Include in Signature Collection
+    </label>
+    <small id="signature-eligibility">Available for bouquets and flower boxes.</small>
+    <div class="field">
+      <label for="signature-order">Signature Display Order</label>
+      <input id="signature-order" type="number" name="signatureOrder" min="1" step="1" value="<%= values.signatureOrder ?? '' %>" />
+      <small>Lower numbers appear first.</small>
+    </div>
   </div>
-</div>
+<% } %>
 <div class="field field--wide">
   <label for="product-description">Description</label>
   <textarea id="product-description" name="productDesc"><%= values.productDesc ?? '' %></textarea>
