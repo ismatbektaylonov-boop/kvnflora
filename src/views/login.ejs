@@ -1,28 +1,31 @@
-<%- include('includes/header', { page: 'login', pageTitle: 'Login', stylesheet: 'auth' }) %>
+<%- include('includes/header', { page: 'login', pageTitle: 'Login', stylesheet: 'login' }) %>
 
-<main id="main-content" class="admin-shell auth-layout">
-  <figure class="auth-art">
-    <img src="/img/storefront/hero-pink-rose-bouquet.webp" width="897" height="1753" alt="A bouquet of pink roses and eucalyptus" />
-  </figure>
-  <section class="flora-panel auth-panel" aria-labelledby="login-title">
-    <h1 id="login-title">Sign in</h1>
-    <p class="auth-panel__description">Access your flower shop dashboard.</p>
-    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
-      <p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p>
-    <% } %>
-    <form action="/admin/login" method="post" class="auth-form">
-      <div class="field">
-        <label for="login-name">Shop username</label>
-        <input id="login-name" name="memberNick" type="text" autocomplete="username" required />
-      </div>
-      <div class="field">
-        <label for="login-password">Password</label>
-        <input id="login-password" name="memberPassword" type="password" autocomplete="current-password" required />
-      </div>
-      <button class="flora-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
-    </form>
-    <p class="auth-panel__switch">Need a shop account? <a class="flora-text-link" href="/admin/signup">Set up your shop</a></p>
-  </section>
+<main id="main-content" class="login-page">
+  <div class="admin-shell login-page__inner">
+    <section class="login-panel" aria-labelledby="login-title">
+      <h1 id="login-title">Sign <em>in</em></h1>
+      <p class="login-panel__description">Access your flower shop dashboard.</p>
+      <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+        <p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p>
+      <% } %>
+      <form action="/admin/login" method="post" class="login-form">
+        <div class="field">
+          <label for="login-name">Shop username</label>
+          <input id="login-name" name="memberNick" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" name="memberPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="flora-button" type="submit">Sign in <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="login-panel__switch">Need a shop account? <a class="flora-text-link" href="/admin/signup">Set up your shop</a></p>
+    </section>
+
+    <figure class="login-art">
+      <img src="/img/storefront/hero-pink-rose-bouquet.webp" width="897" height="1753" alt="" />
+    </figure>
+  </div>
 </main>
 
 <%- include('includes/footer') %>
