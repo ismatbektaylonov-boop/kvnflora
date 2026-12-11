@@ -5,58 +5,72 @@
   const showForm = typeof errorMessage !== 'undefined' && Boolean(errorMessage);
 %>
 
-<main id="main-content" class="admin-shell workspace">
-  <header class="page-heading">
-    <div>
-      <h1>Catalog</h1>
-      <p>Manage the arrangements and plants in your shop.</p>
-    </div>
-    <button class="flora-button" type="button" data-toggle-section="product-form" aria-controls="product-form" aria-expanded="<%= Boolean(showForm) %>">
-      New product <span aria-hidden="true">+</span>
-    </button>
-  </header>
-
-  <section class="flora-panel product-editor" id="product-form" aria-labelledby="product-form-title" <%= showForm ? '' : 'hidden' %>>
-    <h2 id="product-form-title" tabindex="-1">New product</h2>
-    <% if (showForm) { %><p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p><% } %>
-    <form action="/admin/product/create" method="post" enctype="multipart/form-data" class="field-grid" data-product-form>
-      <input name="productStatus" type="hidden" value="PAUSE" />
-      <%- include('includes/product-fields', { values: {}, editing: false, images: [] }) %>
-      <div class="flora-actions field--wide">
-        <button class="flora-button" type="submit">Create product</button>
-        <button class="flora-button flora-button--outline" type="button" data-close-section="product-form">Cancel</button>
+<main id="main-content" class="catalog-page">
+  <div class="admin-shell catalog-workspace">
+    <header class="catalog-banner">
+      <div class="catalog-banner__content">
+        <div>
+          <h1>Catalog</h1>
+          <p>Manage the arrangements and plants in your shop.</p>
+        </div>
+        <button class="flora-button" type="button" data-toggle-section="product-form" aria-controls="product-form" aria-expanded="<%= showForm %>">
+          New product <span aria-hidden="true">+</span>
+        </button>
       </div>
-    </form>
-  </section>
+    </header>
 
-  <p class="flora-feedback" role="status" data-feedback></p>
-  <% if (products.length === 0) { %>
-    <div class="flora-panel"><p class="flora-empty">No products yet. Add your first arrangement to get started.</p></div>
-  <% } else { %>
-    <div class="catalog-grid" aria-label="Products">
-      <% products.forEach(product => { %>
-        <% const photo = product.productImages?.[0]?.replaceAll('\\', '/').replace(/^\/+/, ''); %>
-        <% const hasPhoto = photo && /^uploads\/products\/[\w-]+\.(jpe?g|png|webp)$/i.test(photo); %>
-        <article class="catalog-card" id="product-<%= product._id %>">
-          <div class="catalog-card__image<%= hasPhoto ? '' : ' catalog-card__image--empty' %>">
-            <img src="<%= hasPhoto ? '/' + photo : '/img/storefront/kvnflora-mark.png' %>" alt="" loading="lazy" />
-          </div>
-          <div class="catalog-card__body">
-            <p class="catalog-card__category"><%= typeLabels[product.productCollection] || product.productCollection %></p>
-            <h2><%= product.productName %></h2>
-            <p class="catalog-card__price"><%= prices.format(product.productPrice) %></p>
-            <p class="catalog-card__stock"><%= product.productLeftCount %> in stock<% if (product.productCollection === 'DRINK') { %> · <%= product.productVolume %> L<% } else if (product.productSize) { %> · <%= product.productSize === 'NORMAL' ? 'Standard' : product.productSize.toLowerCase() %><% } %></p>
-            <select name="productStatus" class="flora-select" aria-label="Status for <%= product.productName %>" data-status-endpoint="/admin/product/<%= product._id %>">
-              <% Object.entries(statusLabels).forEach(([value, label]) => { %>
-                <option value="<%= value %>" <%= product.productStatus === value ? 'selected' : '' %>><%= label %></option>
-              <% }) %>
-            </select>
-            <a class="flora-button flora-button--outline catalog-card__edit" href="/admin/product/<%= product._id %>/edit" aria-label="Edit <%= product.productName %>">Edit</a>
-          </div>
-        </article>
-      <% }) %>
-    </div>
-  <% } %>
+    <section class="flora-panel product-editor" id="product-form" aria-labelledby="product-form-title" <%= showForm ? '' : 'hidden' %>>
+      <h2 id="product-form-title" tabindex="-1">New product</h2>
+      <% if (showForm) { %><p class="flora-feedback" data-error="true" role="alert"><%= errorMessage %></p><% } %>
+      <form action="/admin/product/create" method="post" enctype="multipart/form-data" class="field-grid" data-product-form>
+        <input name="productStatus" type="hidden" value="PAUSE" />
+        <%- include('includes/product-fields', { values: {}, editing: false, images: [] }) %>
+        <div class="flora-actions field--wide">
+          <button class="flora-button" type="submit">Create product</button>
+          <button class="flora-button flora-button--outline" type="button" data-close-section="product-form">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <p class="flora-feedback" role="status" data-feedback></p>
+    <% if (products.length === 0) { %>
+      <div class="catalog-empty">
+        <h2>No products yet</h2>
+        <p>Add your first arrangement to get started.</p>
+      </div>
+    <% } else { %>
+      <section aria-label="Products">
+        <p class="catalog-count"><%= products.length %> <%= products.length === 1 ? 'product' : 'products' %></p>
+        <div class="catalog-grid">
+          <% products.forEach(product => { %>
+            <% const photo = product.productImages?.[0]?.replaceAll('\\', '/').replace(/^\/+/, ''); %>
+            <% const hasPhoto = photo && /^uploads\/products\/[\w-]+\.(jpe?g|png|webp)$/i.test(photo); %>
+            <article class="catalog-card" id="product-<%= product._id %>">
+              <div class="catalog-card__image<%= hasPhoto ? '' : ' catalog-card__image--empty' %>">
+                <img src="<%= hasPhoto ? '/' + photo : '/img/storefront/kvnflora-mark.png' %>" alt="" loading="lazy" decoding="async" />
+              </div>
+              <div class="catalog-card__body">
+                <p class="catalog-card__category"><%= typeLabels[product.productCollection] || product.productCollection %></p>
+                <h2><%= product.productName %></h2>
+                <div class="catalog-card__details">
+                  <p class="catalog-card__price"><%= prices.format(product.productPrice) %></p>
+                  <p class="catalog-card__stock"><%= product.productLeftCount %> in stock<% if (product.productCollection === 'DRINK') { %> · <%= product.productVolume %> L<% } else if (product.productSize) { %> · <%= product.productSize === 'NORMAL' ? 'Standard' : product.productSize.toLowerCase() %><% } %></p>
+                </div>
+                <div class="catalog-card__actions">
+                  <select name="productStatus" class="flora-select" aria-label="Status for <%= product.productName %>" data-status-endpoint="/admin/product/<%= product._id %>">
+                    <% Object.entries(statusLabels).forEach(([value, label]) => { %>
+                      <option value="<%= value %>" <%= product.productStatus === value ? 'selected' : '' %>><%= label %></option>
+                    <% }) %>
+                  </select>
+                  <a class="flora-button flora-button--outline" href="/admin/product/<%= product._id %>/edit" aria-label="Edit <%= product.productName %>">Edit</a>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      </section>
+    <% } %>
+  </div>
 </main>
 
 <%- include('includes/footer') %>
