@@ -1,52 +1,57 @@
-<%- include('includes/header', { page: 'users', pageTitle: 'Users', stylesheet: 'workspace' }) %>
+<%- include('includes/header', { page: 'users', pageTitle: 'Users', stylesheet: 'users' }) %>
 <% const statusLabels = { ACTIVE: 'Active', BLOCK: 'Blocked', DELETE: 'Deleted' }; %>
 
-<main id="main-content" class="admin-shell workspace">
-  <header class="page-heading">
-    <div>
+<main id="main-content" class="users-page">
+  <div class="admin-shell users-workspace">
+    <header class="users-banner">
       <h1>Users</h1>
       <p>View customers and manage account access.</p>
-    </div>
-  </header>
-  <p class="flora-feedback" role="status" data-feedback></p>
+    </header>
 
-  <% if (users.length === 0) { %>
-    <div class="flora-panel"><p class="flora-empty">No customers yet.</p></div>
-  <% } else { %>
-    <div class="flora-panel users-panel">
-      <div class="admin-table-scroll" tabindex="0" role="region" aria-label="Users list">
-        <table class="admin-table">
-          <thead>
-            <tr>
-              <th scope="col">Customer</th>
-              <th scope="col">Phone</th>
-              <th scope="col">Status</th>
+    <section class="users-directory" aria-labelledby="directory-title">
+      <header class="users-directory__heading">
+        <h2 id="directory-title">Customer directory</h2>
+        <% if (users.length) { %><p><%= users.length %> <%= users.length === 1 ? 'customer' : 'customers' %></p><% } %>
+      </header>
+      <p class="flora-feedback" role="status" data-feedback></p>
+
+      <% if (users.length === 0) { %>
+        <p class="users-directory__empty">No customers yet.</p>
+      <% } else { %>
+        <table class="users-table" role="table" aria-labelledby="directory-title">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Customer</th>
+              <th scope="col" role="columnheader">Phone</th>
+              <th scope="col" role="columnheader">Status</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody role="rowgroup">
             <% users.forEach(user => { %>
-              <tr>
-                <td>
+              <tr role="row">
+                <th scope="row" role="rowheader">
                   <div class="user-identity">
                     <span class="user-identity__initial" aria-hidden="true"><%= user.memberNick?.charAt(0).toUpperCase() || '?' %></span>
-                    <strong><%= user.memberNick %></strong>
+                    <span><%= user.memberNick %></span>
                   </div>
-                </td>
-                <td class="user-phone"><%= user.memberPhone %></td>
-                <td>
-                  <select class="flora-select" name="memberStatus" aria-label="Status for <%= user.memberNick %>" data-status-endpoint="/admin/user/edit" data-member-id="<%= user._id %>">
-                    <% Object.entries(statusLabels).forEach(([value, label]) => { %>
-                      <option value="<%= value %>" <%= user.memberStatus === value ? 'selected' : '' %>><%= label %></option>
-                    <% }) %>
-                  </select>
+                </th>
+                <td class="user-phone" role="cell"><%= user.memberPhone %></td>
+                <td class="user-account" role="cell">
+                  <div class="user-status">
+                    <select class="flora-select" name="memberStatus" aria-label="Status for <%= user.memberNick %>" data-status-endpoint="/admin/user/edit" data-member-id="<%= user._id %>">
+                      <% Object.entries(statusLabels).forEach(([value, label]) => { %>
+                        <option value="<%= value %>" <%= user.memberStatus === value ? 'selected' : '' %>><%= label %></option>
+                      <% }) %>
+                    </select>
+                  </div>
                 </td>
               </tr>
             <% }) %>
           </tbody>
         </table>
-      </div>
-    </div>
-  <% } %>
+      <% } %>
+    </section>
+  </div>
 </main>
 
 <%- include('includes/footer') %>
