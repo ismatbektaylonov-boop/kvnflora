@@ -97,51 +97,8 @@
 }
 
 .user-phone { color: var(--users-muted); font-size: 0.91rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.user-status {
-  --user-status-fill: #f3eee4;
-  --user-status-ink: var(--users-muted);
-  --user-status-line: #938b7d;
-  position: relative;
-  inline-size: min(100%, 8.75rem);
-  color: var(--user-status-ink);
-}
-
-.user-status:has(option[value='ACTIVE']:checked) { --user-status-fill: #edf1e5; --user-status-ink: #375529; --user-status-line: #849376; }
-.user-status:has(option[value='BLOCK']:checked) { --user-status-fill: #f7ecd7; --user-status-ink: #745014; --user-status-line: #9d865c; }
-.user-status:has(option[value='DELETE']:checked) { --user-status-fill: #f8eae5; --user-status-ink: #843e35; --user-status-line: #a77c76; }
-.user-status select {
-  inline-size: 100%;
-  padding-inline: 1.65rem;
-  appearance: none;
-  border-color: var(--user-status-line);
-  border-radius: 999px;
-  background: var(--user-status-fill);
-  color: var(--user-status-ink);
-  font-size: 0.86rem;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.user-status select:disabled { opacity: 0.65; cursor: wait; }
-.user-status::before,
-.user-status::after { position: absolute; inset-block-start: 50%; pointer-events: none; content: ''; }
-.user-status::before {
-  inset-inline-start: 0.7rem;
-  inline-size: 0.42rem;
-  block-size: 0.42rem;
-  transform: translateY(-50%);
-  border-radius: 50%;
-  background: currentColor;
-}
-
-.user-status::after {
-  inset-inline-end: 0.8rem;
-  inline-size: 0.42rem;
-  block-size: 0.42rem;
-  transform: translateY(-70%) rotate(45deg);
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-}
+.user-status { inline-size: min(100%, 8.75rem); }
+.user-status select { inline-size: 100%; }
 
 @media (min-width: 601px) {
   .users-banner::before,
@@ -198,7 +155,6 @@
   }
   .user-account { grid-area: 1 / 2 / span 2; }
   .user-status { inline-size: 7rem; }
-  .user-status select { padding-inline: 1.5rem 1.35rem; font-size: 0.8rem; }
 }
 
 @media (max-width: 360px) {

@@ -163,21 +163,7 @@
   border-block-start: 1px solid var(--catalog-line);
 }
 
-.catalog-card__actions .flora-select {
-  inline-size: 100%;
-  border-color: #938b7d;
-  border-radius: 999px;
-  background: #f3eee4;
-  color: var(--catalog-ink);
-  font-size: 0.83rem;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.catalog-card__actions .flora-select:has(option[value='PROCESS']:checked) { border-color: #849376; background: #edf1e5; color: #375529; }
-.catalog-card__actions .flora-select:has(option[value='PAUSE']:checked) { border-color: #9d865c; background: #f7ecd7; color: #745014; }
-.catalog-card__actions .flora-select:has(option[value='DELETE']:checked) { border-color: #a77c76; background: #f8eae5; color: #843e35; }
-.catalog-card__actions .flora-select:disabled { opacity: 0.65; cursor: wait; }
+.catalog-card__actions .flora-select { inline-size: 100%; }
 .catalog-card__actions .flora-button { border-color: #b1a796; border-radius: 999px; background: var(--catalog-surface); }
 .catalog-card__actions .flora-button:hover { background: #f3eee4; }
 

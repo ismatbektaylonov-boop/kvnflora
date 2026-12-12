@@ -156,13 +156,7 @@
 .order-card__totals div:last-child dd { font-size: 1.2rem; }
 
 .order-card__action { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; margin-block-start: 0.85rem; }
-.order-card__action .flora-select {
-  inline-size: 100%;
-  border-color: #a09786;
-  border-radius: 0.6rem;
-  background: #fffdfa;
-  font-size: 0.85rem;
-}
+.order-card__action .flora-select { inline-size: 100%; }
 
 .order-card__action .flora-button { border-color: var(--orders-ink); border-radius: 999px; background: var(--orders-ink); }
 .order-card__action .flora-button:hover { background: var(--orders-olive); }
